@@ -30,7 +30,7 @@
 /* Layout: full-bleed GPU canvas, floating instrument panels (dataset left, histogram bottom, tuning/details right).
    Single dark look by choice: a viewing room, not a document. */
 :root {
-  --hdr: 48px; --qL: var(--gutter); --qR: calc(var(--gutter-r) + 304px); --qT: calc(var(--hdr) + 8px); --qB: 182px;
+  --hdr: 48px; --qL: var(--gutter); --qR: calc(var(--gutter-r) + 304px); --qT: calc(var(--hdr) + 8px); --qB: 226px;
   color-scheme: dark;
   --bg: #080b10;
   --panel: rgba(13, 17, 23, 0.82);
@@ -108,13 +108,12 @@ kbd {
 .keys dt { margin: 0; }
 .keys dd { margin: 0; color: var(--muted); }
 
-#histo { left: var(--gutter); right: var(--gutter-r); bottom: 16px; height: 150px; padding: 8px 10px 4px; }
-#histo h2 { position: absolute; top: 10px; left: 14px; z-index: 1; margin: 0; }
+#histo { left: var(--gutter); right: var(--gutter-r); bottom: 16px; height: 194px; box-sizing: border-box; display: flex; flex-direction: column; }
 #hist { width: 100%; height: 100%; display: block; }
 
 #rightcol {
   position: absolute; top: calc(var(--hdr) + 10px); right: var(--gutter-r); width: 288px;
-  max-height: calc(100% - var(--hdr) - 10px - 190px); overflow-y: auto;
+  max-height: calc(100% - var(--hdr) - 10px - 234px); overflow-y: auto;
   display: flex; flex-direction: column; gap: 10px;
 }
 #rightcol .panel { position: static; padding: 12px 14px; }
@@ -186,6 +185,36 @@ body.dragging #drop { display: flex; }
   border: 2px solid var(--line); border-top-color: var(--accent); animation: spin 0.9s linear infinite;
 }
 #overlay.err .spin { display: none; }
+#popLoad { width: 340px; padding: 6px; }
+#popCross { width: 220px; padding: 6px; }
+.mchk { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; cursor: pointer; font: 500 13px/1.2 var(--font-body); }
+.mchk:hover { background: rgba(126, 168, 255, 0.12); }
+.mchk input { margin: 0; accent-color: var(--accent); }
+.mchk span { flex: 1; }
+.mchk i { width: 9px; height: 9px; border-radius: 2px; flex: none; }
+.msub { margin-left: 22px; border-left: 1px solid var(--line); padding-left: 4px; }
+.msub.off { opacity: 0.45; pointer-events: none; }
+/* right panels: fold with the arrow (or the title), close with the × */
+#rightcol h2 .fold, #rightcol h2 .pclose { all: unset; box-sizing: border-box; flex: none; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 6px; cursor: pointer; color: #8a98aa; }
+#rightcol h2 .fold { margin-left: auto; }
+/* both icons are 10 × 10 px, drawn with the same 1.5 px stroke, centred in the same 22 px box */
+#rightcol h2 .fold::before { content: ""; width: 10px; height: 10px; box-sizing: border-box;
+  background: no-repeat center / 10px 10px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1.5 3.25L5 6.75l3.5-3.5' fill='none' stroke='%238a98aa' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  transition: transform .18s; }
+#rightcol .panel.collapsed h2 .fold::before { transform: rotate(-90deg); }
+#rightcol h2 .pclose svg { width: 10px; height: 10px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+#rightcol h2 .fold:hover, #rightcol h2 .pclose:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+#rightcol h2 .pclose:focus-visible { outline: 2px solid var(--accent); }
+#rightcol h2 { cursor: pointer; }
+#rightcol .panel.collapsed h2 { margin-bottom: 0; }
+#rightcol .panel.collapsed > :not(h2) { display: none !important; }
+#wlP h2::before { background: #e8e8e8; box-shadow: 0 0 10px #e8e8e8; }
+.mitem { all: unset; box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-radius: 8px; cursor: pointer; color: var(--fg); }
+.mitem:hover, .mitem:focus-visible { background: rgba(126, 168, 255, 0.12); }
+.mitem svg { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--accent); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.mitem span { display: flex; flex-direction: column; gap: 3px; }
+.mitem b { font: 600 13px/1.2 var(--font-body); }
+.mitem small { font: 11.5px/1.2 var(--font-body); color: var(--muted); }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spin { animation-duration: 3s; } }
 
@@ -218,9 +247,9 @@ body.present { --qL: 8px; --qR: 8px; --qT: 8px; --qB: 8px; }
 #gizmo { position: absolute; left: calc(var(--gutter) + 8px); bottom: calc(var(--qB) + 8px); width: 96px; height: 96px; pointer-events: none; }
 @media (max-width: 1250px) { .dsbox { display: none; } }
 @media (max-width: 720px) {
-  :root { --qR: var(--gutter-r); --qB: 150px; }
+  :root { --qR: var(--gutter-r); --qB: 196px; }
   #gizmo { top: calc(var(--hdr) + 8px); bottom: auto; width: 72px; height: 72px; }
-  #histo { height: 110px; }
+  #histo { height: 170px; }
   #rightcol { top: auto; bottom: 140px; left: var(--gutter); right: var(--gutter-r); width: auto; max-height: 36%; }
   .bname, .readout { display: none; }
 }
@@ -235,17 +264,13 @@ body.present { --qL: 8px; --qR: 8px; --qT: 8px; --qB: 8px; }
 #rightcol { gap: 12px; padding-bottom: 4px; scrollbar-width: thin; scrollbar-color: #2a3442 transparent; }
 #rightcol .panel { padding: 14px 14px 14px; }
 #rightcol h2 {
-  display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none;
+  display: flex; align-items: center; gap: 8px; user-select: none;
   margin: -2px 0 12px; font: 600 11px/1 var(--font-display); letter-spacing: 0.1em; color: #c3cedd;
 }
 #rightcol h2::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); flex: none; }
 #toothP h2::before { background: #ffc61a; box-shadow: 0 0 10px #ffc61a; }
 #crossP h2::before { background: #7bd88f; box-shadow: 0 0 10px #7bd88f; }
 #tune h2::before, #info h2::before { background: #b69cff; box-shadow: 0 0 10px #b69cff; }
-#rightcol h2::after { content: ""; margin-left: auto; width: 7px; height: 7px; border-right: 1.5px solid #6c7a8c; border-bottom: 1.5px solid #6c7a8c; transform: rotate(45deg) translate(-2px, -2px); transition: transform .18s; }
-#rightcol .panel.collapsed h2 { margin-bottom: 0; }
-#rightcol .panel.collapsed h2::after { transform: rotate(-45deg); }
-#rightcol .panel.collapsed > :not(h2) { display: none !important; }
 
 /* layer cards */
 #layerList { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
@@ -290,10 +315,40 @@ input[type=range]:hover::-webkit-slider-thumb { transform: scale(1.18); }
 .chk { padding: 2px 0; }
 
 /* histogram panel */
-#histo { padding: 6px 8px 4px; border-radius: 14px; }
-#histo h2 { top: 10px; left: 16px; display: flex; align-items: baseline; gap: 10px; font: 600 11px/1 var(--font-display); letter-spacing: 0.1em; color: #c3cedd; pointer-events: none; }
-#histo h2 .sub { font: 400 10.5px/1 var(--font-body); letter-spacing: 0; text-transform: none; color: #6f7d90; }
-@media (max-width: 720px) { #histo h2 .sub { display: none; } }
+#histo { padding: 8px 10px 4px; border-radius: 14px; gap: 6px; }
+.hhead { display: flex; align-items: center; gap: 8px; min-height: 26px; }
+.hhead h2 { margin: 0 4px 0 4px; flex: none; font: 600 11px/1 var(--font-display); letter-spacing: 0.1em; color: #c3cedd; }
+.hchips { flex: 1; min-width: 0; display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; }
+.hchips::-webkit-scrollbar { display: none; }
+.lchip { flex: none; display: inline-flex; align-items: center; height: 24px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.035); color: var(--fg); font: 500 12px/1 var(--font-body); padding: 0; overflow: hidden; transition: border-color .12s, background .12s; }
+.lchip:hover { border-color: rgba(255, 255, 255, 0.22); }
+.lchip.sel { border-color: var(--lc); background: color-mix(in srgb, var(--lc) 16%, transparent); box-shadow: 0 0 0 1px var(--lc) inset; }
+.lchip.hot { border-color: var(--lc); }
+.lchip button { all: unset; cursor: pointer; display: inline-flex; align-items: center; height: 100%; }
+.lchip.seg { margin-left: auto; }
+.lchip .nm { gap: 7px; padding: 0 4px 0 9px; white-space: nowrap; }
+.lchip .nm i { width: 10px; height: 10px; border-radius: 50%; background: var(--lc); flex: none; }
+.lchip .tg { width: 26px; justify-content: center; margin-left: 2px; border-left: 1px solid rgba(255, 255, 255, 0.08); color: #c8d3e2; }
+.lchip .tg:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+.lchip .tg svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.lchip.off .tg { color: #6f7d90; }
+.lchip.off .nm { color: #6f7d90; }
+.lchip.off .nm i { background: transparent; box-shadow: inset 0 0 0 2px var(--lc); }
+.lchip button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 12px; }
+.hbtn { flex: none; height: 24px; padding: 0 10px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.05);
+  color: var(--fg); font: 500 12px/1 var(--font-body); cursor: pointer; }
+.hbtn:hover { border-color: rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.09); }
+.hbar { display: flex; align-items: center; gap: 12px; min-height: 28px; padding: 0 4px; }
+.hedit { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; overflow: hidden; color: #6f7d90; font-size: 12px; white-space: nowrap; }
+.hedit .lname { flex: 0 1 150px; }
+.hedit .lop { flex: 0 1 140px; }
+.hedit .unit, .hedit .opv { font: 11.5px/1 var(--font-mono); color: #9aa7b8; }
+.hedit .opv { width: 38px; text-align: right; }
+.hread { flex: none; max-width: 46%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 11.5px/1 var(--font-mono); color: #c8d3e2; }
+.hread b { font-weight: 600; color: var(--lc, #fff); }
+.hplot { flex: 1; min-height: 0; }
+@media (max-width: 720px) { .hhead h2 { display: none; } .hread { display: none; } }
 </style>
 
 <div id="app">
@@ -304,8 +359,7 @@ input[type=range]:hover::-webkit-slider-thumb { transform: scale(1.18); }
   <header id="bar" role="toolbar" aria-label="Tools">
     <span class="bname">Demo WebGPU</span>
     <div class="grp">
-      <button class="tb" type="button" data-tip="Load DICOM files" aria-label="Load DICOM files" id="tbFiles"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg></button>
-      <button class="tb" type="button" data-tip="Load DICOM folder" aria-label="Load DICOM folder" id="tbFolder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
+      <button class="tb" type="button" data-tip="Load a scan: file(s) or a folder" data-key="O" aria-label="Load a scan" aria-haspopup="menu" aria-pressed="false" id="tbLoad"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 10v6M9 13l3-3 3 3"/></svg></button>
       <button class="tb" type="button" data-tip="Demo scan: head and neck CT (downloads about 80 MB once)" aria-label="Load the demo head and neck CT" id="demoBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></button>
     </div>
     <span class="sep"></span>
@@ -324,22 +378,16 @@ input[type=range]:hover::-webkit-slider-thumb { transform: scale(1.18); }
     </div>
     <span class="sep"></span>
     <div class="grp">
-      <button class="tb" type="button" data-tip="Window / level (slice brightness)" aria-label="Window / level (slice brightness)" id="tbWL" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
-      <button class="tb" type="button" data-tip="Crosshair on / off" data-key="C" aria-label="Crosshair on / off" id="tbCross" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></svg></button>
-      <button class="tb" type="button" data-tip="Slices in 3D on / off" data-key="P" aria-label="Slices in 3D on / off" id="tbPlanes" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.500L12 4l9 4.500-9 4.500z"/><path d="M12 13v8M3 8.500v7L12 20M21 8.500v7L12 20"/></svg></button>
+      <button class="tb" type="button" data-tip="Slice display: window / level and layer colours" data-key="W" aria-label="Slice display panel" data-panel="wlP" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+      <button class="tb" type="button" data-tip="Crosshair and slices in 3D" aria-label="Crosshair and slices in 3D" aria-haspopup="menu" id="tbCross" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></svg></button>
       <button class="tb" type="button" data-tip="Reset 3D view" data-key="R" aria-label="Reset 3D view" id="tbReset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v4.5h4.5"/></svg></button>
       <button class="tb" type="button" data-tip="Presentation mode" data-key="H" aria-label="Presentation mode" id="tbPresent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     </div>
     <span class="sep"></span>
-    <div class="grp">
-      <button class="tb" type="button" data-tip="Detect teeth" aria-label="Detect teeth" id="tbTeeth"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-1.2-1.4-3.6-1.9-5.2-.5C5 7 5.4 9.4 6 11.2c.7 2 .6 5.3 1.4 7.8.4 1.2 1.7 1.2 2.2 0 .6-1.6.8-3 2.4-3s1.8 1.4 2.4 3c.5 1.2 1.8 1.2 2.2 0 .8-2.500.7-5.800 1.400-7.800.6-1.800 1-4.200-.8-5.700C15.600 4.100 13.200 4.600 12 6z"/></svg></button>
-    </div>
-    <span class="sep"></span>
     <div class="grp" role="group" aria-label="Panels">
-      <button class="tb" type="button" data-tip="Tissues & colours panel" data-key="T" aria-label="Tissues & colours panel" data-panel="tissues" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.500l9 5 9-5"/><path d="M3 16.500l9 5 9-5"/></svg></button>
-      <button class="tb" type="button" data-tip="Teeth settings panel" aria-label="Teeth settings panel" data-panel="toothP" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
+      <button class="tb" type="button" data-tip="Teeth panel" aria-label="Teeth panel" data-panel="toothP" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-1.2-1.4-3.6-1.9-5.2-.5C5 7 5.4 9.4 6 11.2c.7 2 .6 5.3 1.4 7.8.4 1.2 1.7 1.2 2.2 0 .6-1.6.8-3 2.4-3s1.8 1.4 2.4 3c.5 1.2 1.8 1.2 2.2 0 .8-2.500.7-5.800 1.400-7.800.6-1.800 1-4.200-.8-5.700C15.600 4.100 13.200 4.600 12 6z"/></svg></button>
       <button class="tb" type="button" data-tip="Crosshair position panel" aria-label="Crosshair position panel" data-panel="crossP" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18"/><path d="M9.500 5.500L12 3l2.500 2.500M9.500 18.500L12 21l2.500-2.500M5.500 9.500L3 12l2.500 2.500M18.500 9.500L21 12l-2.500 2.500"/></svg></button>
-      <button class="tb" type="button" data-tip="Histogram" aria-label="Histogram" data-panel="histo" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-8M10 20V6M15 20v-6M20 20V4"/></svg></button>
+      <button class="tb" type="button" data-tip="Histogram &amp; tissue layers" data-key="T" aria-label="Histogram and tissue layers" data-panel="histo" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-8M10 20V6M15 20v-6M20 20V4"/></svg></button>
       <button class="tb" type="button" data-tip="Volume details panel" data-key="I" aria-label="Volume details panel" data-panel="info" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></button>
       <button class="tb" type="button" data-tip="Advanced tuning panel" data-key="G" aria-label="Advanced tuning panel" data-panel="tune" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16M12 4v16M19 4v16"/><circle cx="5" cy="9" r="2" fill="var(--panel-solid)"/><circle cx="12" cy="15" r="2" fill="var(--panel-solid)"/><circle cx="19" cy="8" r="2" fill="var(--panel-solid)"/></svg></button>
     </div>
@@ -353,12 +401,18 @@ input[type=range]:hover::-webkit-slider-thumb { transform: scale(1.18); }
     <input id="dirIn" type="file" webkitdirectory hidden>
   </header>
 
-  <div id="popWL" class="pop" hidden>
-    <h2>Window / level</h2>
-    <div class="ctl"><label for="wlSlider">Level (brightness)</label><output id="wlOut"></output><input id="wlSlider" type="range" min="0" max="1" step="1" value="0"></div>
-    <div class="ctl"><label for="wwSlider">Width (contrast)</label><output id="wwOut"></output><input id="wwSlider" type="range" min="1" max="2" step="1" value="1"></div>
-    <div class="btnrow"><button id="wlReset" class="btn" type="button">Reset</button></div>
-    <p class="hint">Changes how the axial, coronal and sagittal slices are shown. It does not change the 3D view.</p>
+  <div id="popLoad" class="pop menu" role="menu" hidden>
+    <button id="loadFiles" class="mitem" type="button" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg><span><b>File(s)…</b><small>one or more DICOM slices, a NIfTI or a ZIP</small></span></button>
+    <button id="loadFolder" class="mitem" type="button" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span><b>Folder…</b><small>a whole DICOM series, subfolders included</small></span></button>
+  </div>
+  <div id="popCross" class="pop menu" role="menu" hidden>
+    <label class="mchk"><input id="mCross" type="checkbox" checked><span>Crosshair</span><kbd>C</kbd></label>
+    <label class="mchk"><input id="mPlanes" type="checkbox"><span>Slices in 3D</span><kbd>P</kbd></label>
+    <div class="msub">
+      <label class="mchk"><input id="mPlaneY" type="checkbox" checked><i style="background:#4cf261"></i><span>Axial</span></label>
+      <label class="mchk"><input id="mPlaneZ" type="checkbox" checked><i style="background:#5794ff"></i><span>Coronal</span></label>
+      <label class="mchk"><input id="mPlaneX" type="checkbox" checked><i style="background:#ff4747"></i><span>Sagittal</span></label>
+    </div>
   </div>
   <div id="popHelp" class="pop wide" hidden>
     <h2>Shortcuts</h2>
@@ -371,30 +425,48 @@ input[type=range]:hover::-webkit-slider-thumb { transform: scale(1.18); }
       <dt><kbd>1</kbd>–<kbd>4</kbd></dt><dd>Big view: axial, coronal, sagittal, 3D</dd>
       <dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Previous / next slice</dd>
       <dt><kbd>C</kbd></dt><dd>Crosshair on / off</dd>
+      <dt><kbd>Middle drag</kbd></dt><dd>In a slice view: up / down brightness, left / right width</dd>
+      <dt><kbd>W</kbd></dt><dd>Slice display panel (window / level, layer colours)</dd>
       <dt><kbd>P</kbd></dt><dd>Slices in the 3D view on / off</dd>
       <dt><kbd>R</kbd></dt><dd>Reset 3D view</dd>
       <dt><kbd>H</kbd></dt><dd>Presentation mode</dd>
-      <dt><kbd>T</kbd> <kbd>I</kbd> <kbd>G</kbd></dt><dd>Tissues, details, tuning panels</dd>
+      <dt><kbd>O</kbd></dt><dd>Load a scan</dd>
+      <dt><kbd>T</kbd> <kbd>I</kbd> <kbd>G</kbd></dt><dd>Histogram &amp; layers, details, tuning panels</dd>
       <dt><kbd>Esc</kbd></dt><dd>Close this box</dd>
     </dl>
     <h2 style="margin-top:14px">Loading data</h2>
-    <p class="hint" style="margin-top:0">Use the file or folder buttons, or drop files or folders anywhere in the window. CT and MR series: uncompressed, deflated, RLE, JPEG baseline and JPEG lossless. JPEG 2000 and JPEG-LS are not supported. NIfTI volumes (.nii, .nii.gz) and ZIP files of DICOM images load too.</p>
+    <p class="hint" style="margin-top:0">Use the load menu (<kbd>O</kbd>): File(s)… or Folder…, or drop files or folders anywhere in the window. CT and MR series: uncompressed, deflated, RLE, JPEG baseline and JPEG lossless. JPEG 2000 and JPEG-LS are not supported. NIfTI volumes (.nii, .nii.gz) and ZIP files of DICOM images load too.</p>
     <h2 style="margin-top:14px">Demo scan</h2>
     <p class="hint" style="margin-top:0">A full head-and-neck CT angiography in DICOM, the sample scan of Kitware's open-source <a href="https://volview.kitware.app" target="_blank" rel="noopener">VolView</a> viewer, downloaded from data.kitware.com (about 80 MB). It is kept in the browser after the first download. Without internet a synthetic phantom is shown instead.</p>
   </div>
   <div id="tip" role="tooltip" hidden></div>
 
   <section id="histo" class="panel">
-    <h2>Intensity histogram <span class="sub">drag a layer's edges to set its range · drag inside a band to move it</span></h2>
-    <canvas id="hist"></canvas>
+    <div class="hhead">
+      <h2>Tissue layers</h2>
+      <div id="hChips" class="hchips" role="group" aria-label="Tissue layers: click the eye to show or hide, the name to edit"></div>
+      <button id="addLayer" class="hbtn" type="button" title="New layer (or drag across an empty part of the histogram)">+ Layer</button>
+      <button id="saveLayers" class="hbtn" type="button" title="Save these layers to a .json file on your computer">Save</button>
+      <button id="openLayers" class="hbtn" type="button" title="Open layers from a .json file">Open</button>
+      <button id="resetLayers" class="hbtn" type="button" title="Back to the basic layers">Reset</button>
+      <input id="layersIn" type="file" accept=".json,application/json" hidden>
+    </div>
+    <div class="hbar">
+      <div id="hEdit" class="hedit"></div>
+      <div id="hRead" class="hread" aria-live="polite"></div>
+    </div>
+    <div class="hplot"><canvas id="hist"></canvas></div>
   </section>
 
   <div id="rightcol">
-    <aside id="tissues" class="panel">
-      <h2>Tissues &amp; colours</h2>
-      <div id="layerList"></div>
-      <p id="layerHint" class="hint" style="margin-top:0"></p>
-      <div class="btnrow"><button id="addLayer" class="btn" type="button">Add layer</button><button id="resetLayers" class="btn" type="button">Reset layers</button></div>
+    <aside id="wlP" class="panel" hidden>
+      <h2>Slice display</h2>
+      <div class="ctl"><label for="wlSlider">Level (brightness)</label><output id="wlOut"></output><input id="wlSlider" type="range" min="0" max="1" step="1" value="0"></div>
+      <div class="ctl"><label for="wwSlider">Width (contrast)</label><output id="wwOut"></output><input id="wwSlider" type="range" min="1" max="2" step="1" value="1"></div>
+      <div class="btnrow"><button id="wlReset" class="btn" type="button">Reset</button></div>
+      <label class="chk" style="margin-top:12px"><input id="slColors" type="checkbox" checked> Layer colours in the slices</label>
+      <div class="ctl" id="slStrengthRow"><label for="slStrength">Colour strength</label><output id="slStrengthO"></output><input id="slStrength" type="range" min="5" max="100" step="5" value="45"></div>
+      <p class="hint">For the axial, coronal and sagittal slices, not the 3D view. In a slice view, drag with the middle mouse button: up / down for brightness, left / right for width (contrast).</p>
     </aside>
     <aside id="toothP" class="panel">
       <h2>Teeth</h2>
@@ -680,7 +752,7 @@ fn fs(fin : VOut) -> @location(0) vec4f {
 const DEFAULT_LAYERS = [
   { id: 'lung', name: 'Lung', from: -930, to: -450, color: '#8fc1f2', opacity: 0.18, visible: false, builtin: true },
   { id: 'fat', name: 'Fat', from: -150, to: -30, color: '#e8c27a', opacity: 0.06, visible: false, builtin: true },
-  { id: 'soft', name: 'Soft tissue', from: -30, to: 130, color: '#d9826f', opacity: 0.16, visible: false, builtin: true },
+  { id: 'soft', name: 'Soft tissue', from: -150, to: 310, color: '#d9826f', opacity: 0.16, visible: false, builtin: true },
   { id: 'vessel', name: 'Vessels / contrast', from: 130, to: 320, color: '#e8402f', opacity: 0.7, visible: false, builtin: true },
   { id: 'bone', name: 'Bone', from: 320, to: 2800, color: '#efe6d2', opacity: 0.85, visible: true, builtin: true },
   { id: 'tooth', name: 'Teeth (automatic)', from: 0, to: 0, seg: true, color: '#ffc61a', opacity: 0.95, visible: true, builtin: true },
@@ -690,7 +762,7 @@ const CUSTOM_COLORS = ['#c58bff', '#ff9ad1', '#7cf0b0', '#ffb36b', '#9bd1ff'];
 let layers = [];
 let layerSeq = 0;
 
-const state = { density: 1.0, brightness: 1.1, steps: 384, light: 0.8, edge: 0.35, soft: 30, solid: 0.65,
+const state = { density: 2.1, brightness: 1.4, steps: 768, light: 1, edge: 0.2, soft: 150, solid: 1,
   cross: true, cx: 0, cy: 0, cz: 0, lineW: 1.8,
   planes: false, planeOp: 1, planeX: true, planeY: true, planeZ: true };
 const TUNING = [
@@ -763,10 +835,14 @@ function parseDicom(buf, opts) {
   const setOnce = (k, v) => { if (info[k] === undefined) info[k] = v; };
   let syntax = '';
   let explicit = null;
+  let metaEnd = -1;     // end of the file meta group, from its group length (0002,0000)
   while (pos + 8 <= n) {
-    const group = dv.getUint16(pos, true);
+    let group = dv.getUint16(pos, true);
     const elem = dv.getUint16(pos + 2, true);
-    if (explicit === null && group !== 0x0002) {
+    // Some exporters (3DMedX) repeat (0002,0010) inside the dataset, in the dataset's own encoding.
+    // Past the meta group's stated length a group-2 tag is part of the dataset and must not switch to explicit VR.
+    const inMeta = group === 0x0002 && (metaEnd < 0 || pos < metaEnd);
+    if (explicit === null && !inMeta) {
       if (syntax) {
         if (syntax === TS_IMPL) explicit = false;
         else if (syntax === TS_BIG) throw new Error('Big-endian DICOM is not supported.');
@@ -777,7 +853,7 @@ function parseDicom(buf, opts) {
         explicit = c1 >= 65 && c1 <= 90 && c2 >= 65 && c2 <= 90;
       }
     }
-    const isExplicit = group === 0x0002 ? true : explicit;
+    const isExplicit = inMeta ? true : explicit;
     let len, hdr, vr = '';
     if (group === 0xfffe) { len = dv.getUint32(pos + 4, true); hdr = 8; }
     else if (isExplicit) {
@@ -798,6 +874,8 @@ function parseDicom(buf, opts) {
     }
     if (len === 0xffffffff) { pos = vpos; continue; }
     if (vpos + len > n) break;
+    if (inMeta && elem === 0x0000 && len === 4) metaEnd = vpos + 4 + dv.getUint32(vpos, true);
+    if (group === 0x0002 && !inMeta) { pos = vpos + len; continue; }   // stray meta tag inside the dataset: skip it
     switch (key) {
       case 0x00020010: syntax = dstr(dv, vpos, len); break;
       case 0x00080060: setOnce('modality', dstr(dv, vpos, len)); break;
@@ -1045,7 +1123,7 @@ async function decodeSlice(buf, info, frame) {
   return info.signed ? new Int16Array(copy) : new Uint16Array(copy);
 }
 
-async function buildVolume(entries, progress) {
+async function buildVolume(entries, progress, seriesUID) {
   const groups = new Map();
   for (const e of entries) {
     const k = (e.info.seriesUID || '') + '|' + e.info.rows + 'x' + e.info.cols;
@@ -1055,6 +1133,7 @@ async function buildVolume(entries, progress) {
   const count = (g) => g.reduce((a, e) => a + Math.max(1, e.info.frames || 1), 0);
   let best = null;
   for (const g of groups.values()) if (!best || count(g) > count(best)) best = g;
+  if (seriesUID) for (const g of groups.values()) if (g[0].info.seriesUID === seriesUID && count(g) >= 2) { best = g; break; }
 
   const first = best[0].info;
   const slices = [];
@@ -1493,6 +1572,8 @@ const hexToRgb = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) 
 const sstep = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
 
 function buildTF() {
+  if (layers.length || vol) saveLayersSoon();
+  slicesChanged();
   const TL = layers.find((l) => l.id === 'tooth');
   toothUni = TL && TL.visible ? [...hexToRgb(TL.color).map((c) => c / 255), TL.opacity] : [1, 1, 1, 0];
   if (!vol) return;
@@ -1755,9 +1836,11 @@ window.addEventListener('keydown', (e) => {
   else if (k === 'r') resetView();
   else if (k === 'h') togglePresent();
   else if (k === 'g') toggleHidden('tune');
-  else if (k === 't') toggleHidden('tissues');
+  else if (k === 't') toggleHidden('histo');
+  else if (k === 'o') togglePop('popLoad', $('tbLoad'));
   else if (k === 'i') toggleHidden('info');
-  else if (k === 'c') { state.cross = !state.cross; $('crossOn').checked = state.cross; updateSlice(); requestRender(); }
+  else if (k === 'c') { state.cross = !state.cross; $('crossOn').checked = state.cross; syncBar(); updateSlice(); requestRender(); }
+  else if (k === 'w') toggleHidden('wlP');
   else if (k === 'p') togglePlanes();
 });
 $('exitPresent').addEventListener('click', togglePresent);
@@ -1806,7 +1889,7 @@ function setCross(key, v) {
   requestRender();
 }
 function centerCross() { AXES.forEach((a) => setCross(a.key, 0)); }
-$('crossOn').addEventListener('change', () => { state.cross = $('crossOn').checked; updateSlice(); requestRender(); });
+$('crossOn').addEventListener('change', () => { state.cross = $('crossOn').checked; if (typeof syncBar === 'function') syncBar(); updateSlice(); requestRender(); });
 $('crossCenter').addEventListener('click', centerCross);
 // slice planes inside the 3D view, at the crosshair position, using the slice views' window / level
 function setPlanes(on) {
@@ -1819,7 +1902,7 @@ function setPlanes(on) {
 function togglePlanes() { setPlanes(!state.planes); }
 $('planesOn').addEventListener('change', () => setPlanes($('planesOn').checked));
 [['planeX', 'planeX'], ['planeY', 'planeY'], ['planeZ', 'planeZ']].forEach(([id, key]) => {
-  $(id).addEventListener('change', () => { state[key] = $(id).checked; requestRender(); });
+  $(id).addEventListener('change', () => { state[key] = $(id).checked; if (typeof syncBar === 'function') syncBar(); requestRender(); });
 });
 $('planeOp').addEventListener('input', () => { state.planeOp = parseFloat($('planeOp').value); $('planeOpO').textContent = Math.round(state.planeOp * 100) + '%'; requestRender(); });
 
@@ -1846,6 +1929,7 @@ async function detectTeeth(v, opt, progress) {
   /* ---- 1. working grid (block means, about 0.8 mm voxels) ---- */
   await say('Preparing…');
   const TARGET = 0.8;
+  const CLIP = o.metal && o.ct ? 3200 : 32767;     // metal mode, CT in HU: metal is clipped so it cannot outweigh enamel
   const fx = Math.max(1, Math.round(TARGET / sx)), fy = Math.max(1, Math.round(TARGET / sy)), fz = Math.max(1, Math.round(TARGET / sz));
   const wx = Math.ceil(nx / fx), wy = Math.ceil(ny / fy), wz = Math.ceil(nz / fz);
   const wxy = wx * wy, wn = wxy * wz;
@@ -1855,7 +1939,7 @@ async function detectTeeth(v, opt, progress) {
   const W = new Int16Array(wn);
   const xi = new Int32Array(nx);
   for (let i = 0; i < nx; i++) xi[i] = (i / fx) | 0;
-  if (fx === 1 && fy === 1 && fz === 1) W.set(raw);
+  if (fx === 1 && fy === 1 && fz === 1) { if (CLIP < 32767) for (let q = 0; q < wn; q++) W[q] = Math.min(CLIP, raw[q]); else W.set(raw); }
   else {
     const acc = new Int32Array(wn), cnt = new Uint16Array(wn);
     for (let k = 0; k < nz; k++) {
@@ -1863,7 +1947,7 @@ async function detectTeeth(v, opt, progress) {
       for (let j = 0; j < ny; j++) {
         const wj = wk + ((j / fy) | 0) * wx;
         let p = (k * ny + j) * nx;
-        for (let i = 0; i < nx; i++) { const q = wj + xi[i]; acc[q] += raw[p++]; cnt[q]++; }
+        for (let i = 0; i < nx; i++) { const q = wj + xi[i]; const rv = raw[p++]; acc[q] += rv < CLIP ? rv : CLIP; cnt[q]++; }
       }
     }
     for (let q = 0; q < wn; q++) W[q] = Math.round(acc[q] / cnt[q]);
@@ -1903,6 +1987,20 @@ async function detectTeeth(v, opt, progress) {
   if (nc < 1000) return { mask: null, regions: 0, info };
   let acc = 0, bTop = NB - 1;
   for (let b = b1; b < NB; b++) { acc += hist[b]; if (acc >= nc * 0.999) { bTop = b; break; } }
+  // Metal mode: fillings, crowns and implants can reach far above enamel. Their sparse tail must not set the top
+  // level, or the sweep below hunts for teeth in the metal range: stop where the hard-tissue histogram dies out.
+  if (o.metal) {
+    const sm = (b) => hist[b] + (b > 0 ? hist[b - 1] : 0) + (b < NB - 1 ? hist[b + 1] : 0);
+    let pk = 0, bPk = b1;
+    for (let b = b1; b < NB; b++) { const s = sm(b); if (s > pk) { pk = s; bPk = b; } }
+    const lim = pk * 0.01, RUN = Math.max(3, Math.round(NB / 200));
+    let low = 0;
+    for (let b = bPk; b < NB; b++) {
+      if (sm(b) < lim) { if (++low >= RUN) { bTop = Math.min(bTop, b - RUN + 1); break; } } else low = 0;
+    }
+    if (o.ct) bTop = Math.min(bTop, binOf(CLIP));
+    info.metal = true;
+  }
   const hmax = valOf(bTop);
   info.hard = Math.round(hard); info.hmax = Math.round(hmax);
   if (hmax - hard < 50) return { mask: null, regions: 0, info };
@@ -2338,7 +2436,16 @@ async function detectTeeth(v, opt, progress) {
 
 // Very fine scans (dental CBCT is often 0.1–0.2 mm) are searched on a coarser copy (about 0.3 mm): the result is
 // the same at screen scale and it needs a fraction of the memory and time. The mask is scaled back up afterwards.
+// Scans with a lot of dental metal (fillings, crowns) can defeat the normal search, which then finds next to nothing.
+// Only then a second, metal-robust pass runs, so scans that already worked keep exactly the same result.
 async function detectTeethScaled(v, opt, progress, target) {
+  const r = await detectTeethScaled1(v, opt, progress, target);
+  if (r.mask && r.volumeMm3 >= 3000) return r;
+  if (progress) progress('Retrying with metal suppression…');
+  const r2 = await detectTeethScaled1(v, Object.assign({}, opt, { metal: true, ct: !!v.ct }), progress, target);
+  return r2.mask && (!r.mask || r2.volumeMm3 > r.volumeMm3) ? r2 : r;
+}
+async function detectTeethScaled1(v, opt, progress, target) {
   target = target || 0.3;
   const f = [v.sx, v.sy, v.sz].map((s) => Math.max(1, Math.floor(target / s + 1e-6)));
   if (f[0] * f[1] * f[2] === 1) return detectTeeth(v, opt, progress);
@@ -2374,7 +2481,33 @@ async function detectTeethScaled(v, opt, progress, target) {
 /* ------------------------------------------------------------------ slice viewer + multi-view layouts */
 // Layouts: 'off' (3D full window, one slice in the side panel), 'grid' (2 x 2), 'focus' (1 big + 3 small), 'single' (1 big only).
 // Double-click any view to promote it. Volume indices: i = column (world x), j = row (world z, flipped), k = slice (world y).
-const sl = { axis: 0, wl: 0, ww: 1, cache: [null, null, null], base: '' };
+const sl = { axis: 0, wl: 0, ww: 1, cache: [null, null, null], base: '', colors: true, strength: 0.45, lut: null, q: 0 };
+// remembered slice colour setting
+try { const c = JSON.parse(localStorage.getItem('dcm-webgpu-slicecolors') || 'null'); if (c) { sl.colors = !!c.on; sl.strength = clamp(Number(c.strength) || 0.45, 0.05, 1); } } catch (e) { /* storage off */ }
+/* Tissue-layer colours in the slices: a table from voxel value to the colour of the visible layer that covers it
+   (the last one in the list wins where layers overlap). Rebuilt whenever the layers change. */
+function sliceLut() {
+  if (!sl.colors || !vol) return null;
+  if (sl.lut) return sl.lut;
+  const lo = Math.floor(vol.lo), n = Math.max(1, Math.ceil(vol.hi) - lo + 1);
+  const c = new Uint32Array(n), a = new Float32Array(n);
+  let any = false;
+  for (const L of layers) {
+    if (L.seg || !L.visible || L.opacity <= 0) continue;
+    const f = Math.max(0, Math.ceil(Math.min(L.from, L.to)) - lo), t = Math.min(n - 1, Math.floor(Math.max(L.from, L.to)) - lo);
+    if (t < f) continue;
+    const hx = parseInt(L.color.slice(1), 16), col = ((hx >> 16) & 255) | (((hx >> 8) & 255) << 8) | ((hx & 255) << 16);
+    for (let q = f; q <= t; q++) { c[q] = col; a[q] = sl.strength; }
+    any = true;
+  }
+  sl.lut = any ? { lo, n, c, a } : null;
+  if (!any) sl.lut = { lo, n: 0, c, a };
+  return sl.lut.n ? sl.lut : null;
+}
+function slicesChanged() {
+  sl.lut = null;
+  if (!sl.q) sl.q = setTimeout(() => { sl.q = 0; updateSlice(); }, 16);   // a timer, so it never waits on a busy GPU frame
+}
 const SLICE_AXES = [
   { name: 'Axial', key: 'cy', n: () => vol.nz, idx: () => clamp(Math.floor((state.cy * 0.5 + 0.5) * vol.nz), 0, vol.nz - 1), coord: (i) => ((i + 0.5) / vol.nz) * 2 - 1 },
   { name: 'Coronal', key: 'cz', n: () => vol.ny, idx: () => clamp(Math.floor((0.5 - state.cz * 0.5) * vol.ny), 0, vol.ny - 1), coord: (i) => 1 - ((i + 0.5) / vol.ny) * 2 },
@@ -2479,10 +2612,19 @@ function renderSliceTo(cvs, ax, availW, availH) {
   const lo = sl.wl - sl.ww / 2, inv = 255 / sl.ww;
   const TM = teeth.mask && toothUni[3] > 0 ? teeth.mask : null;     // tint detected teeth in the slices too
   const tr = toothUni[0] * 255, tg = toothUni[1] * 255, tb = toothUni[2] * 255;
+  const LUT = sliceLut();
   const put = (o, v, m) => {
     let g = (v - lo) * inv; g = g < 0 ? 0 : g > 255 ? 255 : g;
-    if (m) px[o] = 0xff000000 | (((g * 0.45 + tb * 0.55) | 0) << 16) | (((g * 0.45 + tg * 0.55) | 0) << 8) | ((g * 0.45 + tr * 0.55) | 0);
-    else { g |= 0; px[o] = 0xff000000 | (g << 16) | (g << 8) | g; }
+    let r = g, gg = g, b = g;
+    if (LUT) {                                     // layer colour blended into the grey value
+      const q = v - LUT.lo;
+      if (q >= 0 && q < LUT.n) {
+        const al = LUT.a[q];
+        if (al > 0) { const c = LUT.c[q]; r += ((c & 255) - r) * al; gg += (((c >> 8) & 255) - gg) * al; b += (((c >> 16) & 255) - b) * al; }
+      }
+    }
+    if (m) { r = r * 0.45 + tr * 0.55; gg = gg * 0.45 + tg * 0.55; b = b * 0.45 + tb * 0.55; }
+    px[o] = 0xff000000 | ((b | 0) << 16) | ((gg | 0) << 8) | (r | 0);
   };
   if (ax === 0) {
     const base = idx * nx * ny;
@@ -2552,6 +2694,16 @@ function stepAxis(ax, d) {
 function stepSlice(d) { stepAxis(sl.axis, d); }
 function setActiveAxis(ax) { if (sl.axis !== ax) { sl.axis = ax; updateSlice(); } }
 
+function syncSliceColors() {
+  $('slColors').checked = sl.colors;
+  $('slStrength').value = String(Math.round(sl.strength * 100));
+  $('slStrengthO').textContent = Math.round(sl.strength * 100) + '%';
+  $('slStrengthRow').hidden = !sl.colors;
+  try { localStorage.setItem('dcm-webgpu-slicecolors', JSON.stringify({ on: sl.colors, strength: sl.strength })); } catch (e) { /* storage off */ }
+}
+syncSliceColors();
+$('slColors').addEventListener('change', () => { sl.colors = $('slColors').checked; syncSliceColors(); slicesChanged(); });
+$('slStrength').addEventListener('input', () => { sl.strength = parseFloat($('slStrength').value) / 100; syncSliceColors(); slicesChanged(); });
 $('wlSlider').addEventListener('input', () => { sl.wl = parseFloat($('wlSlider').value); updateSlice(); if (state.planes) requestRender(); });
 $('wwSlider').addEventListener('input', () => { sl.ww = Math.max(1, parseFloat($('wwSlider').value)); updateSlice(); if (state.planes) requestRender(); });
 
@@ -2581,14 +2733,40 @@ function attachSliceEvents(cvs, getAx) {
     e.preventDefault();
     stepAxis(getAx(), (e.deltaY > 0 ? 1 : -1) * (e.shiftKey ? 10 : 1));
   }, { passive: false });
+  // middle button: drag up / down for brightness (level), left / right for contrast (width)
+  let wlDrag = null;
+  cvs.addEventListener('mousedown', (e) => { if (e.button === 1) e.preventDefault(); });   // no auto-scroll
+  cvs.addEventListener('auxclick', (e) => { if (e.button === 1) e.preventDefault(); });
   cvs.addEventListener('pointerdown', (e) => {
     const ax = getAx();
     setActiveAxis(ax);
     cvs.setPointerCapture(e.pointerId);
+    if (e.button === 1) {
+      e.preventDefault();
+      if (vol) wlDrag = { x: e.clientX, y: e.clientY, wl: sl.wl, ww: sl.ww };
+      cvs.style.cursor = 'move';
+      return;
+    }
+    if (e.button !== 0) return;
     pickSlice(e, cvs, ax);
   });
+  const endWL = () => { if (wlDrag) { wlDrag = null; cvs.style.cursor = ''; $('slInfo').textContent = sl.base || '–'; } };
+  cvs.addEventListener('pointerup', endWL);
+  cvs.addEventListener('pointercancel', endWL);
   cvs.addEventListener('pointermove', (e) => {
     const ax = getAx();
+    if (wlDrag && (e.buttons & 4)) {
+      const span = Math.max(1, vol.hi - vol.lo);
+      const k = span / 1400;                                 // value units per pixel
+      sl.wl = clamp(Math.round(wlDrag.wl + (e.clientY - wlDrag.y) * k), Math.round(vol.lo), Math.round(vol.hi));   // up = brighter
+      sl.ww = clamp(Math.round(wlDrag.ww + (e.clientX - wlDrag.x) * k * 2), 1, Math.round(span * 1.5));          // right = wider
+      $('wlSlider').value = String(sl.wl); $('wwSlider').value = String(sl.ww);
+      updateSlice();
+      $('slInfo').textContent = 'Level ' + sl.wl + ' · Width ' + sl.ww;
+      if (state.planes) requestRender();
+      return;
+    }
+    if (wlDrag) endWL();
     if (e.buttons & 1) { pickSlice(e, cvs, ax); return; }
     const v = valueAtPointer(e, cvs, ax);
     if (v !== null) $('slInfo').textContent = SLICE_AXES[ax].name + ' · value ' + v;
@@ -2609,7 +2787,7 @@ function resetTeeth() {
   clearTeethMask();
   setTeethStatus('No teeth detected yet');
 }
-async function runDetect() {
+async function runDetect(manual) {
   if (!vol || !vol.raw) return;
   if (teeth.busy) { teeth.again = true; return; }
   teeth.busy = true; teeth.ran = true;
@@ -2626,9 +2804,10 @@ async function runDetect() {
       teeth.mask = r.mask; uploadMask(r.mask);
       const i = r.info;
       setTeethStatus((r.volumeMm3 / 1000).toFixed(1) + ' cm³ of teeth found (' + (i.jaws === 2 ? 'upper and lower jaw' : 'one jaw') + ')',
-        'tissue levels: hard ' + i.hard + ' · dentin ' + i.dentin + ' · roots ≥ ' + i.tRoot);
+        'tissue levels: hard ' + i.hard + ' · dentin ' + i.dentin + ' · roots ≥ ' + i.tRoot + (i.metal ? '\nmetal suppressed (fillings / crowns in this scan)' : ''));
       const T = layers.find((l) => l.id === 'tooth');
       if (T && !T.visible) { T.visible = true; renderLayers(); layersChanged(); }
+      else if (!T && manual === true) { layers.push({ ...DEFAULT_LAYERS.find((l) => l.id === 'tooth'), builtin: false }); renderLayers(); layersChanged(); }
     }
     updateSlice();
   } catch (err) {
@@ -2636,7 +2815,7 @@ async function runDetect() {
   } finally {
     hideOverlay();
     teeth.busy = false;
-    if (teeth.again) { teeth.again = false; runDetect(); }
+    if (teeth.again) { teeth.again = false; runDetect(manual); }
   }
 }
 // scans bigger than a head are not searched automatically (it would only find false positives); the button still works
@@ -2647,7 +2826,7 @@ function autoDetectSoon() {
   const v = vol;
   setTimeout(() => { if (vol === v) runDetect(); }, 80);
 }
-$('detectTeeth').addEventListener('click', runDetect);
+$('detectTeeth').addEventListener('click', () => runDetect(true));
 $('clearTeeth').addEventListener('click', resetTeeth);
 [['tSens', (v) => v + '%'], ['tSep', (v) => v.toFixed(1) + ' mm'], ['tReach', (v) => v + ' mm']].forEach(([id, fmt]) => {
   const inp = $(id), out = $(id + 'O');
@@ -2680,13 +2859,15 @@ function syncBar() {
   all('#bar [data-lay]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lay === views.layout)));
   all('#bar [data-view]').forEach((b) => b.setAttribute('aria-pressed', String((views.layout === 'focus' || views.layout === 'single') && views.main === parseInt(b.dataset.view, 10))));
   all('#bar [data-panel]').forEach((b) => b.setAttribute('aria-pressed', String(!$(b.dataset.panel).hidden)));
-  $('tbCross').setAttribute('aria-pressed', String(state.cross));
-  $('tbPlanes').setAttribute('aria-pressed', String(state.planes));
-  $('tbWL').setAttribute('aria-pressed', String(!$('popWL').hidden));
+  $('tbCross').setAttribute('aria-pressed', String(state.cross || state.planes || !$('popCross').hidden));
+  $('mCross').checked = state.cross; $('mPlanes').checked = state.planes;
+  $('mPlaneX').checked = state.planeX; $('mPlaneY').checked = state.planeY; $('mPlaneZ').checked = state.planeZ;
+  document.querySelector('#popCross .msub').classList.toggle('off', !state.planes);
   $('tbHelp').setAttribute('aria-pressed', String(!$('popHelp').hidden));
+  $('tbLoad').setAttribute('aria-pressed', String(!$('popLoad').hidden));
   // give the views the room of panels that are switched off
   const noHisto = $('histo').hidden;
-  const noRight = ['tissues', 'toothP', 'crossP', 'tune', 'info'].every((id) => $(id).hidden);
+  const noRight = ['wlP', 'toothP', 'crossP', 'tune', 'info'].every((id) => $(id).hidden);
   const b = document.body;
   const changed = b.classList.contains('nohisto') !== noHisto || b.classList.contains('noright') !== noRight;
   b.classList.toggle('nohisto', noHisto);
@@ -2695,19 +2876,32 @@ function syncBar() {
 }
 
 // buttons
-$('tbFiles').addEventListener('click', () => $('fileIn').click());
-$('tbFolder').addEventListener('click', () => $('dirIn').click());
 document.querySelectorAll('#bar [data-lay]').forEach((b) => b.addEventListener('click', () => setLayout(b.dataset.lay)));
 document.querySelectorAll('#bar [data-view]').forEach((b) => b.addEventListener('click', () => chooseMain(parseInt(b.dataset.view, 10))));
 document.querySelectorAll('#bar [data-panel]').forEach((b) => b.addEventListener('click', () => toggleHidden(b.dataset.panel)));
-$('tbCross').addEventListener('click', () => { state.cross = !state.cross; $('crossOn').checked = state.cross; updateSlice(); requestRender(); });
-$('tbPlanes').addEventListener('click', togglePlanes);
+$('tbCross').addEventListener('click', () => togglePop('popCross', $('tbCross')));
+$('mCross').addEventListener('change', () => { $('crossOn').checked = $('mCross').checked; $('crossOn').dispatchEvent(new Event('change')); });
+$('mPlanes').addEventListener('change', () => setPlanes($('mPlanes').checked));
+[['mPlaneX', 'planeX'], ['mPlaneY', 'planeY'], ['mPlaneZ', 'planeZ']].forEach(([m, id]) => {
+  $(m).addEventListener('change', () => { $(id).checked = $(m).checked; $(id).dispatchEvent(new Event('change')); });
+});
+// right panels: fold with the arrow or the title, close with the × (or with its toolbar button)
+document.querySelectorAll('#rightcol .panel > h2').forEach((h) => {
+  const p = h.parentElement;
+  const fold = el('span', 'fold', { title: 'Fold / unfold' });
+  const x = el('button', 'pclose', { type: 'button', title: 'Close' });
+  x.innerHTML = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7"/></svg>';
+  x.setAttribute('aria-label', 'Close ' + h.textContent.trim());
+  h.append(fold, x);
+  h.addEventListener('click', (e) => { if (e.target === x) return; p.classList.toggle('collapsed'); });
+  x.addEventListener('click', () => toggleHidden(p.id));
+});
 $('tbReset').addEventListener('click', resetView);
 $('tbPresent').addEventListener('click', togglePresent);
-$('tbTeeth').addEventListener('click', runDetect);
 
 // popovers: window / level, help
-function closePops() { $('popWL').hidden = true; $('popHelp').hidden = true; }
+const POPS = ['popHelp', 'popLoad', 'popCross'];
+function closePops() { POPS.forEach((id) => { $(id).hidden = true; }); }
 function togglePop(id, btn) {
   const p = $(id), open = p.hidden;
   closePops();
@@ -2719,17 +2913,16 @@ function togglePop(id, btn) {
   hideTip();
   syncBar();
 }
-$('tbWL').addEventListener('click', () => togglePop('popWL', $('tbWL')));
 $('tbHelp').addEventListener('click', () => togglePop('popHelp', $('tbHelp')));
 document.addEventListener('pointerdown', (e) => {
-  if (e.target.closest('.pop, #tbWL, #tbHelp')) return;
-  if (!$('popWL').hidden || !$('popHelp').hidden) { closePops(); syncBar(); }
+  if (e.target.closest('.pop, #tbHelp, #tbLoad, #tbCross')) return;
+  if (POPS.some((id) => !$(id).hidden)) { closePops(); syncBar(); }
 });
-window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && (!$('popWL').hidden || !$('popHelp').hidden)) { closePops(); syncBar(); } });
+window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && POPS.some((id) => !$(id).hidden)) { closePops(); syncBar(); } });
 $('wlReset').addEventListener('click', () => { if (vol) { resetWindow(); updateSlice(); } });
 
 // small screens: start with the side panels closed
-if (window.matchMedia('(max-width: 720px)').matches) { ['tissues', 'toothP', 'crossP', 'histo'].forEach((id) => { $(id).hidden = true; }); }
+if (window.matchMedia('(max-width: 720px)').matches) { ['toothP', 'crossP', 'histo'].forEach((id) => { $(id).hidden = true; }); }
 syncBar();
 
 function el(tag, cls, props) {
@@ -2738,7 +2931,43 @@ function el(tag, cls, props) {
   if (props) Object.assign(e, props);
   return e;
 }
-function resetLayers() {
+/* Your own layers are kept in this browser (localStorage) and can be saved to / opened from a .json file.
+   They are in Hounsfield units, so they are used for CT scans; other scans start from the defaults. */
+const LAYER_KEY = 'dcm-webgpu-layers-v1';
+function cleanLayers(arr) {
+  if (!Array.isArray(arr)) return null;
+  const out = [];
+  let seq = 0;
+  for (const l of arr) {
+    if (!l || typeof l !== 'object') continue;
+    const seg = !!l.seg;
+    const from = Number(l.from), to = Number(l.to), op = Number(l.opacity);
+    if (!seg && (!Number.isFinite(from) || !Number.isFinite(to))) continue;
+    const color = /^#[0-9a-f]{6}$/i.test(l.color) ? l.color : CUSTOM_COLORS[out.length % CUSTOM_COLORS.length];
+    const id = seg ? 'tooth' : (typeof l.id === 'string' && /^[a-z0-9]{1,24}$/i.test(l.id) && l.id !== 'tooth' ? l.id : 'c' + (++seq + 1000));
+    if (out.some((x) => x.id === id)) continue;
+    out.push({ id, name: String(l.name == null ? 'Layer' : l.name).slice(0, 28), from: seg ? 0 : from, to: seg ? 0 : to, seg,
+      color, opacity: Number.isFinite(op) ? clamp(op, 0, 1) : 0.6, visible: l.visible !== false, builtin: false });
+  }
+  return out;
+}
+function savedLayers() {
+  try { return cleanLayers(JSON.parse(localStorage.getItem(LAYER_KEY) || 'null')); } catch (e) { return null; }
+}
+let saveTimer = 0;
+function saveLayersSoon() {
+  if (vol && !vol.ct) return;           // raw (non-CT) ranges would not fit a CT scan
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try { localStorage.setItem(LAYER_KEY, JSON.stringify(layers.map(({ id, name, from, to, color, opacity, visible, seg }) => ({ id, name, from, to, color, opacity, visible, seg: !!seg })))); } catch (e) { /* storage off */ }
+  }, 300);
+}
+function fixLayerSeq() {
+  for (const l of layers) { const m = /^c(\d+)$/.exec(l.id); if (m) layerSeq = Math.max(layerSeq, parseInt(m[1], 10)); }
+}
+function resetLayers(useSaved) {
+  const mine = useSaved === false || (vol && !vol.ct) ? null : savedLayers();
+  if (mine) { layers = mine; fixLayerSeq(); return; }
   const conv = (hu) => (vol && !vol.ct ? Math.round(vol.lo + ((hu + 1024) / 4095) * (vol.hi - vol.lo)) : hu);
   layers = DEFAULT_LAYERS.map((l) => ({ ...l, from: conv(l.from), to: conv(l.to) }));
 }
@@ -2746,65 +2975,115 @@ function layersChanged() {
   buildTF();
   requestRender();
 }
+const histUI = { hover: null, drag: null, px: null, active: null };
+const EYE_ON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYE_OFF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3 3.9M6.6 6.6C3.700 8.400 2 12 2 12s3.600 7 10 7a9.700 9.700 0 0 0 5.400-1.600"/><path d="M9.900 9.900a3 3 0 0 0 4.200 4.200"/></svg>';
+function selLayer() { return layers.find((l) => l.id === histUI.active) || null; }
+// Layer chips in the histogram header: the dot shows / hides a layer, the name selects it for editing.
 function renderLayers() {
-  const list = $('layerList');
-  list.textContent = '';
+  const box = $('hChips');
+  box.textContent = '';
+  if (histUI.active && !selLayer()) histUI.active = null;
+  // teeth (found automatically) always come last
+  [...layers.filter((l) => !l.seg), ...layers.filter((l) => l.seg)].forEach((L) => {
+    const chip = el('div', 'lchip' + (L.seg ? ' seg' : '') + (L.visible ? '' : ' off') + (histUI.active === L.id ? ' sel' : ''));
+    chip.dataset.lid = L.id;
+    chip.style.setProperty('--lc', L.color);
+    const nm = el('button', 'nm', { type: 'button', title: 'Edit ' + L.name });
+    nm.append(el('i'), document.createTextNode(L.name));
+    nm.setAttribute('aria-pressed', String(histUI.active === L.id));
+    const tg = el('button', 'tg', { type: 'button', title: (L.visible ? 'Hide ' : 'Show ') + L.name });
+    tg.setAttribute('aria-pressed', String(L.visible));
+    tg.setAttribute('aria-label', 'Show ' + L.name);
+    tg.innerHTML = L.visible ? EYE_ON : EYE_OFF;
+    chip.append(nm, tg);
+    box.append(chip);
+    tg.addEventListener('click', () => { L.visible = !L.visible; renderLayers(); layersChanged(); });
+    nm.addEventListener('click', () => { histUI.active = histUI.active === L.id ? null : L.id; renderLayers(); drawHist(); });
+  });
+  renderEditor();
+}
+// The editing strip for the selected layer: colour, name, range, opacity.
+function renderEditor() {
+  const box = $('hEdit');
+  box.textContent = '';
+  const L = selLayer();
+  if (!L) {
+    box.textContent = vol ? 'Click a layer name to edit it · the eye shows or hides it · drag across an empty part of the histogram to make a new layer' : '';
+    return;
+  }
   const nonCT = vol && !vol.ct;
   const stepV = nonCT ? Math.max(1, Math.round((vol.hi - vol.lo) / 400)) : 10;
-  $('layerHint').textContent = nonCT
-    ? 'Ranges are raw scanner values for this non-CT series. Tick a layer to show it.'
-    : 'Ranges are in Hounsfield units (HU). Tick a layer to show it.';
-  layers.forEach((L) => {
-    const row = el('div', 'layer' + (L.visible ? '' : ' off'));
-    row.dataset.lid = L.id; row.style.setProperty('--lc', L.color);
-    const top = el('div', 'ltop');
-    const vis = el('input', 'lvis', { type: 'checkbox', checked: L.visible, id: 'lv_' + L.id });
-    vis.setAttribute('aria-label', 'Show ' + L.name);
-    const col = el('input', 'lcol', { type: 'color', value: L.color });
-    col.setAttribute('aria-label', 'Colour of ' + L.name);
-    const nm = el('input', 'lname', { type: 'text', value: L.name, maxLength: 28 });
-    nm.setAttribute('aria-label', 'Layer name');
-    top.append(vis, col, nm);
-    if (!L.builtin) {
-      const rm = el('button', 'lrm', { type: 'button', textContent: '×' });
-      rm.setAttribute('aria-label', 'Remove ' + L.name);
-      rm.addEventListener('click', () => { layers = layers.filter((x) => x !== L); renderLayers(); layersChanged(); });
-      top.append(rm);
-    }
-    const bot = el('div', 'lbot');
-    const from = el('input', 'lnum', { type: 'number', step: String(stepV), value: String(Math.round(L.from)) });
+  const col = el('input', 'lcol', { type: 'color', value: L.color });
+  col.setAttribute('aria-label', 'Colour of ' + L.name);
+  const nm = el('input', 'lname', { type: 'text', value: L.name, maxLength: 28 });
+  nm.setAttribute('aria-label', 'Layer name');
+  box.append(col, nm);
+  if (!L.seg) {
+    const from = el('input', 'lnum', { type: 'number', step: String(stepV), value: String(Math.round(Math.min(L.from, L.to))) });
     from.setAttribute('aria-label', 'Lowest value of ' + L.name);
-    const dash = el('span', 'dash', { textContent: '–' });
-    const to = el('input', 'lnum', { type: 'number', step: String(stepV), value: String(Math.round(L.to)) });
+    const to = el('input', 'lnum', { type: 'number', step: String(stepV), value: String(Math.round(Math.max(L.from, L.to))) });
     to.setAttribute('aria-label', 'Highest value of ' + L.name);
-    const op = el('input', 'lop', { type: 'range', min: '0', max: '1', step: '0.01', value: String(L.opacity), title: 'Opacity' });
-    op.setAttribute('aria-label', 'Opacity of ' + L.name);
-    if (L.seg) bot.append(el('span', 'dash', { textContent: 'detected automatically' }), op);
-    else bot.append(from, dash, to, op);
-    row.append(top, bot);
-    list.append(row);
-
-    vis.addEventListener('change', () => { L.visible = vis.checked; row.classList.toggle('off', !L.visible); layersChanged(); });
-    col.addEventListener('input', () => { L.color = col.value; row.style.setProperty('--lc', L.color); buildTF(); requestRender(); });
-    nm.addEventListener('input', () => { L.name = nm.value; });
+    box.append(from, el('span', 'dash', { textContent: '–' }), to, el('span', 'unit', { textContent: nonCT ? 'raw' : 'HU' }));
     from.addEventListener('input', () => { const v = parseFloat(from.value); if (Number.isFinite(v)) { L.from = v; buildTF(); requestRender(); } });
     to.addEventListener('input', () => { const v = parseFloat(to.value); if (Number.isFinite(v)) { L.to = v; buildTF(); requestRender(); } });
-    op.addEventListener('input', () => { L.opacity = parseFloat(op.value); buildTF(); requestRender(); });
-  });
+  } else box.append(el('span', 'unit', { textContent: 'found by tooth detection' }));
+  const op = el('input', 'lop', { type: 'range', min: '0', max: '1', step: '0.01', value: String(L.opacity), title: 'Opacity' });
+  op.setAttribute('aria-label', 'Opacity of ' + L.name);
+  const opv = el('span', 'opv', { textContent: Math.round(L.opacity * 100) + '%' });
+  box.append(op, opv);
+  {
+    const rm = el('button', 'lrm', { type: 'button', textContent: '×', title: 'Remove ' + L.name });
+    rm.setAttribute('aria-label', 'Remove ' + L.name);
+    rm.addEventListener('click', () => { layers = layers.filter((x) => x !== L); histUI.active = null; renderLayers(); layersChanged(); });
+    box.append(rm);
+  }
+  col.addEventListener('input', () => { L.color = col.value; const c = document.querySelector('.lchip[data-lid="' + L.id + '"]'); if (c) c.style.setProperty('--lc', L.color); buildTF(); requestRender(); });
+  nm.addEventListener('input', () => { L.name = nm.value; const c = document.querySelector('.lchip[data-lid="' + L.id + '"] .nm'); if (c) c.lastChild.textContent = L.name || '–'; drawHist(); });
+  op.addEventListener('input', () => { L.opacity = parseFloat(op.value); opv.textContent = Math.round(L.opacity * 100) + '%'; buildTF(); requestRender(); });
 }
-document.querySelectorAll('#rightcol .panel > h2').forEach((h) => h.addEventListener('click', () => h.parentElement.classList.toggle('collapsed')));
-$('addLayer').addEventListener('click', () => {
-  const lo = vol ? vol.lo : -1024, span = vol ? vol.hi - vol.lo : 4095;
+function newLayer(from, to) {
   layerSeq++;
-  layers.push({
-    id: 'c' + layerSeq, name: 'Custom ' + layerSeq,
-    from: Math.round(lo + span * 0.42), to: Math.round(lo + span * 0.5),
+  const L = {
+    id: 'c' + layerSeq, name: 'Layer ' + layerSeq, from, to,
     color: CUSTOM_COLORS[(layerSeq - 1) % CUSTOM_COLORS.length], opacity: 0.6, visible: true, builtin: false,
-  });
+  };
+  layers.push(L);
+  histUI.active = L.id;
   renderLayers();
   layersChanged();
+  return L;
+}
+$('addLayer').addEventListener('click', () => {
+  const lo = vol ? vol.lo : -1024, span = vol ? vol.hi - vol.lo : 4095;
+  newLayer(Math.round(lo + span * 0.42), Math.round(lo + span * 0.5));
 });
-$('resetLayers').addEventListener('click', () => { resetLayers(); renderLayers(); layersChanged(); });
+$('resetLayers').addEventListener('click', () => {
+  if (!confirm('Reset all layers to the basic set? Your own layers in this browser are replaced (a saved .json file stays).')) return;
+  try { localStorage.removeItem(LAYER_KEY); } catch (e) { /* storage off */ }
+  resetLayers(false); histUI.active = null; renderLayers(); layersChanged();
+});
+// save to / open from a file on the computer
+$('saveLayers').addEventListener('click', () => {
+  const data = JSON.stringify({ app: 'DCM WebGPU', kind: 'layers', version: 1, layers: layers.map(({ name, from, to, color, opacity, visible, seg }) => ({ name, from, to, color, opacity, visible, seg: !!seg })) }, null, 2);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
+  a.download = 'dcm-layers.json';
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+});
+$('openLayers').addEventListener('click', () => $('layersIn').click());
+$('layersIn').addEventListener('change', async (e) => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  try {
+    const j = JSON.parse(await f.text());
+    const got = cleanLayers(Array.isArray(j) ? j : j && j.layers);
+    if (!got || !got.length) throw new Error('No layers found in this file.');
+    layers = got; fixLayerSeq(); histUI.active = null;
+    renderLayers(); layersChanged();
+  } catch (err) { showOverlay('Could not open the layer file: ' + (err.message || err), true); }
+});
 
 function updateInfo() {
   if ($('info').hidden || !vol) return;
@@ -2828,8 +3107,7 @@ function updateInfo() {
 }
 
 /* ------------------------------------------------------------------ histogram (interactive: drag layer edges / bodies) */
-const histUI = { hover: null, drag: null, px: null, active: null };
-const HP = { L: 10, R: 10, T: 28, B: 32 };
+const HP = { L: 10, R: 10, T: 6, B: 26 };
 function histGeom() {
   const c = $('hist'), w = c.clientWidth, h = c.clientHeight;
   return { w, h, pw: w - HP.L - HP.R, ph: h - HP.T - HP.B };
@@ -2872,12 +3150,26 @@ function histHit(x, y) {
   return body;
 }
 function syncRow(L) {
-  const row = document.querySelector('.layer[data-lid="' + L.id + '"]');
-  if (!row) return;
-  const op = row.querySelector('.lop');
+  if (histUI.active !== L.id) return;
+  const box = $('hEdit');
+  const op = box.querySelector('.lop'), opv = box.querySelector('.opv');
   if (op) op.value = String(L.opacity);
-  const nums = row.querySelectorAll('.lnum');
-  if (nums.length === 2) { nums[0].value = String(Math.round(L.from)); nums[1].value = String(Math.round(L.to)); }
+  if (opv) opv.textContent = Math.round(L.opacity * 100) + '%';
+  const nums = box.querySelectorAll('.lnum');
+  if (nums.length === 2) { nums[0].value = String(Math.round(Math.min(L.from, L.to))); nums[1].value = String(Math.round(Math.max(L.from, L.to))); }
+}
+// Hover / drag information goes into the line above the plot, never on top of the histogram itself.
+function setReadout(L, v) {
+  const r = $('hRead');
+  if (!vol) { r.textContent = ''; return; }
+  const unit = vol.ct ? ' HU' : '';
+  let h = '';
+  if (L) {
+    const nm = String(L.name || '–').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    h = '<b style="--lc:' + L.color + '">' + nm + '</b> ' + Math.round(Math.min(L.from, L.to)) + ' … ' + Math.round(Math.max(L.from, L.to)) + unit + ' · ' + Math.round(L.opacity * 100) + '% opaque';
+  }
+  if (v != null) h += (h ? '   ·   ' : '') + 'cursor ' + Math.round(v) + unit;
+  r.innerHTML = h;
 }
 function histPointer(e, type) {
   const c = $('hist');
@@ -2886,24 +3178,41 @@ function histPointer(e, type) {
   histUI.px = x;
   if (!vol) return;
   const G = histGeom();
+  const inPlot = x >= HP.L && x <= HP.L + G.pw;
   if (type === 'down') {
     const hit = histHit(x, y);
-    if (!hit) { histUI.active = null; drawHist(); markRows(); return; }
+    c.setPointerCapture(e.pointerId);
+    e.preventDefault();
+    if (!hit) {
+      // empty space: dragging sideways draws a new layer; a plain click just deselects
+      histUI.drag = { create: true, x0: x, v0: histX2v(x, G), L: null };
+      if (histUI.active) { histUI.active = null; renderLayers(); }
+      drawHist();
+      return;
+    }
     const L = hit.L;
     if (L.from > L.to) { const t = L.from; L.from = L.to; L.to = t; }
     histUI.drag = { L, part: hit.part, x0: x, y0: y, f0: L.from, t0: L.to, o0: L.opacity, axis: null };
-    histUI.active = L.id;
-    c.setPointerCapture(e.pointerId);
+    if (histUI.active !== L.id) { histUI.active = L.id; renderLayers(); }
     c.style.cursor = hit.part === 'body' ? 'grabbing' : hit.part === 'op' ? 'ns-resize' : 'ew-resize';
-    if (hit.part === 'op') drawHist();
-    e.preventDefault();
-    markRows();
+    setReadout(L, null);
+    drawHist();
   } else if (type === 'move') {
     const d = histUI.drag;
     if (d) {
       const snap = histSnap(), min = snap * 2;
-      const dv = ((x - d.x0) / G.pw) * (vol.hi - vol.lo);
       const sn = (v) => Math.round(v / snap) * snap;
+      if (d.create) {
+        if (!d.L && Math.abs(x - d.x0) < 5) return;
+        const v = histX2v(x, G);
+        const a = sn(Math.min(d.v0, v)), b = Math.max(a + min, sn(Math.max(d.v0, v)));
+        if (!d.L) d.L = newLayer(a, b);
+        else { d.L.from = a; d.L.to = b; syncRow(d.L); buildTF(); requestRender(); }
+        c.style.cursor = 'ew-resize';
+        setReadout(d.L, null);
+        return;
+      }
+      const dv = ((x - d.x0) / G.pw) * (vol.hi - vol.lo);
       // dragging a layer's body: sideways moves its range, up / down changes its opacity (locked to one direction per drag)
       if (d.part === 'body' && !d.axis && Math.hypot(x - d.x0, y - d.y0) > 4) {
         d.axis = Math.abs(y - d.y0) > Math.abs(x - d.x0) ? 'y' : 'x';
@@ -2912,7 +3221,7 @@ function histPointer(e, type) {
       if (d.part === 'op' || (d.part === 'body' && d.axis === 'y')) {
         const o = d.part === 'op' ? 1 - (y - HP.T) / G.ph : d.o0 - (y - d.y0) / G.ph;
         d.L.opacity = Math.round(clamp(o, 0, 1) * 100) / 100;
-        syncRow(d.L);
+        syncRow(d.L); setReadout(d.L, null);
         buildTF(); requestRender();
         return;
       }
@@ -2924,25 +3233,24 @@ function histPointer(e, type) {
         const f = clamp(sn(d.f0 + dv), vol.lo, vol.hi - w);
         d.L.from = f; d.L.to = f + w;
       }
-      syncRow(d.L);
+      syncRow(d.L); setReadout(d.L, null);
       buildTF(); requestRender();
     } else {
       const hit = histHit(x, y);
       const key = hit ? hit.L.id + hit.part : null;
       c.style.cursor = !hit ? 'crosshair' : hit.part === 'body' ? 'grab' : hit.part === 'op' ? 'ns-resize' : 'ew-resize';
       if (key !== histUI.hover) { histUI.hover = key; markRows(hit ? hit.L.id : null); }
+      setReadout(hit ? hit.L : selLayer(), inPlot ? histX2v(x, G) : null);
       drawHist();
     }
   } else if (type === 'up') {
     if (histUI.drag) { histUI.drag = null; c.style.cursor = 'crosshair'; drawHist(); }
   } else if (type === 'leave') {
-    if (!histUI.drag) { histUI.px = null; histUI.hover = null; markRows(); drawHist(); c.style.cursor = 'crosshair'; }
+    if (!histUI.drag) { histUI.px = null; histUI.hover = null; markRows(); setReadout(selLayer(), null); drawHist(); c.style.cursor = 'crosshair'; }
   }
 }
 function markRows(hoverId) {
-  document.querySelectorAll('.layer').forEach((r) => {
-    r.classList.toggle('hot', r.dataset.lid === (histUI.active || hoverId));
-  });
+  document.querySelectorAll('.lchip').forEach((r) => { r.classList.toggle('hot', r.dataset.lid === hoverId); });
 }
 {
   const c = $('hist');
@@ -2993,19 +3301,21 @@ function drawHist() {
   for (const L of layers) {
     if (!L.visible || L.seg) continue;
     const x1 = histV2x(Math.min(L.from, L.to), G), x2 = histV2x(Math.max(L.from, L.to), G);
-    const on = act === L.id || (hov && hov.startsWith(L.id));
+    const on = act === L.id || (hov && hov.startsWith(L.id)) || (histUI.drag && histUI.drag.L === L);
     const bandH = ph;
     g.globalAlpha = (on ? 0.30 : 0.16) + 0.14 * L.opacity;
     g.fillStyle = L.color;
     g.fillRect(x1, padT, Math.max(1, x2 - x1), bandH);
     g.globalAlpha = 1;
     g.fillStyle = L.color;
-    g.fillRect(x1, padT - 3, Math.max(1, x2 - x1), 3);                // coloured cap
+    g.fillRect(x1, padT - (act === L.id ? 5 : 3), Math.max(1, x2 - x1), act === L.id ? 5 : 3);   // coloured cap (thicker when selected)
     g.fillRect(x1 - 1, padT, 2, bandH); g.fillRect(x2 - 1, padT, 2, bandH);   // edge lines
     if (x2 - x1 > 46) {
-      g.fillStyle = 'rgba(255,255,255,0.88)'; g.font = '500 10.5px Inter, system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'top';
-      g.save(); g.beginPath(); g.rect(x1 + 2, padT, x2 - x1 - 4, 16); g.clip();
-      g.fillText(L.name, x1 + 6, padT + 5); g.restore();
+      g.font = '500 10.5px Inter, system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle';
+      const tw = Math.min(g.measureText(L.name).width + 10, x2 - x1 - 8), ly = padT + ph - 11;
+      g.save(); g.beginPath(); g.rect(x1 + 3, ly - 8, x2 - x1 - 6, 16); g.clip();
+      g.fillStyle = 'rgba(8,12,18,0.72)'; g.beginPath(); g.roundRect(x1 + 4, ly - 7, tw, 14, 4); g.fill();
+      g.fillStyle = 'rgba(255,255,255,0.9)'; g.fillText(L.name, x1 + 9, ly + 0.5); g.restore();
     }
     handles.push([L, x1, x2, on]);
   }
@@ -3029,15 +3339,6 @@ function drawHist() {
     g.beginPath(); g.roundRect(kx - 9, y - 4.5, 18, 9, 4.5); g.fill(); g.stroke();
     g.strokeStyle = 'rgba(20,28,40,0.55)'; g.lineWidth = 1;
     g.beginPath(); g.moveTo(kx - 3.5, y - 1.5); g.lineTo(kx + 3.5, y - 1.5); g.moveTo(kx - 3.5, y + 1.5); g.lineTo(kx + 3.5, y + 1.5); g.stroke();
-    if (hotOp || on) {
-      const t = Math.round(L.opacity * 100) + '% opaque';
-      g.font = '500 10.5px "JetBrains Mono", ui-monospace, monospace'; g.textBaseline = 'middle'; g.textAlign = 'left';
-      const tw = g.measureText(t).width + 10, by = y < padT + 14 ? y + 13 : y - 13;
-      const bx = clamp(kx - tw / 2, 2, w - tw - 2);
-      g.fillStyle = 'rgba(8,12,18,0.92)'; g.strokeStyle = L.color; g.lineWidth = 1;
-      g.beginPath(); g.roundRect(bx, by - 8, tw, 16, 4); g.fill(); g.stroke();
-      g.fillStyle = '#eef2f7'; g.fillText(t, bx + 5, by);
-    }
   }
   // grips drawn last so they stay on top
   for (const [L, x1, x2, on] of handles) {
@@ -3048,16 +3349,6 @@ function drawHist() {
       g.beginPath(); g.roundRect(ex - gw / 2, gy, gw, gh, 4); g.fill(); g.stroke();
       g.strokeStyle = 'rgba(20,28,40,0.55)'; g.lineWidth = 1;
       g.beginPath(); g.moveTo(ex - 1, gy + 7); g.lineTo(ex - 1, gy + gh - 7); g.moveTo(ex + 1.5, gy + 7); g.lineTo(ex + 1.5, gy + gh - 7); g.stroke();
-    }
-    if (on) {   // value badges while hovering / dragging
-      g.font = '500 10.5px "JetBrains Mono", ui-monospace, monospace'; g.textBaseline = 'middle';
-      for (const [ex, v, al] of [[x1, Math.min(L.from, L.to), 'right'], [x2, Math.max(L.from, L.to), 'left']]) {
-        const t = String(Math.round(v)), tw = g.measureText(t).width + 10;
-        const bx = al === 'right' ? ex - tw - 8 : ex + 8, by = padT + ph + 2 - 16;
-        g.fillStyle = 'rgba(8,12,18,0.92)'; g.strokeStyle = L.color; g.lineWidth = 1;
-        g.beginPath(); g.roundRect(clamp(bx, 2, w - tw - 2), by - 8, tw, 16, 4); g.fill(); g.stroke();
-        g.fillStyle = '#eef2f7'; g.textAlign = 'left'; g.fillText(t, clamp(bx, 2, w - tw - 2) + 5, by);
-      }
     }
   }
   // colour strip from the transfer function
@@ -3081,22 +3372,14 @@ function drawHist() {
   });
   // cursor readout
   if (histUI.px != null && !histUI.drag && histUI.px >= padL && histUI.px <= padL + pw) {
-    const x = histUI.px, v = Math.round(histX2v(x, G));
+    const x = histUI.px;
     g.strokeStyle = 'rgba(255,255,255,0.28)'; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(x + 0.5, padT); g.lineTo(x + 0.5, padT + ph); g.stroke(); g.setLineDash([]);
-    g.fillStyle = '#c8d3e2'; g.font = '500 10.5px "JetBrains Mono", ui-monospace, monospace'; g.textAlign = x > w - 60 ? 'right' : 'left'; g.textBaseline = 'top';
-    g.fillText(v + (vol.ct ? ' HU' : ''), x + (x > w - 60 ? -6 : 6), 8);
-  }
-  g.textAlign = 'right'; g.textBaseline = 'top'; g.fillStyle = '#5d6b7d'; g.font = '10px "JetBrains Mono", ui-monospace, monospace';
-  g.fillText(vol.ct ? 'HU · log count' : 'raw · log count', w - 10, 8);
-  if (histUI.px == null) {
-    g.textAlign = 'left'; g.font = '10.5px Inter, system-ui, sans-serif';
-    g.fillText('Drag a layer sideways to move it, its edges to resize it, up or down to change its opacity', 10, 8);
   }
 }
 
 /* ------------------------------------------------------------------ loading files */
 // Turns dropped or downloaded files into a volume: NIfTI, a ZIP of DICOM files, or plain DICOM files.
-async function volumeFromFiles(files, say, name) {
+async function volumeFromFiles(files, say, name, seriesUID) {
   files = files.filter((f) => f.size > 132);
   const zips = files.filter(isZip);
   if (zips.length) {
@@ -3121,17 +3404,17 @@ async function volumeFromFiles(files, say, name) {
     if (++done % 8 === 0) { say('Reading ' + done + ' / ' + files.length + '…'); await tick(); }
   }
   if (!entries.length) throw (lastErr || new Error('No readable DICOM images were found in the selection.'));
-  const v = await buildVolume(entries, say);
+  const v = await buildVolume(entries, say, seriesUID);
   if (name) v.name = name;
   return v;
 }
-async function loadFiles(files) {
+async function loadFiles(files, seriesUID) {
   files = files.filter((f) => f.size > 132);
-  if (!files.length) return;
+  if (!files.length) { hideOverlay(); return; }
   showOverlay('Reading ' + files.length + ' file' + (files.length === 1 ? '' : 's') + '…');
   await tick();
   try {
-    const v = await volumeFromFiles(files, (m) => { $('overlayMsg').textContent = m; });
+    const v = await volumeFromFiles(files, (m) => { $('overlayMsg').textContent = m; }, undefined, seriesUID);
     $('overlayMsg').textContent = 'Uploading to the GPU…';
     await tick();
     setVolume(v);
@@ -3140,6 +3423,11 @@ async function loadFiles(files) {
     showOverlay(err.message || String(err), true);
   }
 }
+/* Load menu: File(s)… or Folder…. A web page cannot read the folder around a picked file by itself, so a whole
+   series is loaded with Folder… (one dialog, the folder is read at once, subfolders included). */
+$('tbLoad').addEventListener('click', () => togglePop('popLoad', $('tbLoad')));
+$('loadFiles').addEventListener('click', () => { closePops(); syncBar(); $('fileIn').click(); });
+$('loadFolder').addEventListener('click', () => { closePops(); syncBar(); $('dirIn').click(); });
 $('fileIn').addEventListener('change', (e) => { loadFiles([...e.target.files]); e.target.value = ''; });
 $('dirIn').addEventListener('change', (e) => { loadFiles([...e.target.files]); e.target.value = ''; });
 /* ------------------------------------------------------------------ demo scan */
@@ -3221,12 +3509,18 @@ async function entryFiles(entry, out) {
     }
   }
 }
+// The drop overlay is only for files dragged in from outside the page. Dragging a slider, selected text or
+// anything else inside the page also fires drag events, but those carry no 'Files' and are ignored.
 let dragDepth = 0;
-window.addEventListener('dragenter', (e) => { e.preventDefault(); dragDepth++; document.body.classList.add('dragging'); });
-window.addEventListener('dragleave', () => { dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) document.body.classList.remove('dragging'); });
-window.addEventListener('dragover', (e) => e.preventDefault());
+const dragHasFiles = (e) => !!(e.dataTransfer && [...(e.dataTransfer.types || [])].includes('Files'));
+window.addEventListener('dragenter', (e) => { if (!dragHasFiles(e)) return; e.preventDefault(); dragDepth++; document.body.classList.add('dragging'); });
+window.addEventListener('dragleave', (e) => { if (!dragHasFiles(e)) return; dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) document.body.classList.remove('dragging'); });
+window.addEventListener('dragover', (e) => { if (dragHasFiles(e)) e.preventDefault(); });
+window.addEventListener('dragend', () => { dragDepth = 0; document.body.classList.remove('dragging'); });
 window.addEventListener('drop', async (e) => {
-  e.preventDefault(); dragDepth = 0; document.body.classList.remove('dragging');
+  dragDepth = 0; document.body.classList.remove('dragging');
+  if (!dragHasFiles(e)) return;
+  e.preventDefault();
   const items = e.dataTransfer && e.dataTransfer.items;
   const files = [];
   if (items && items.length && items[0].webkitGetAsEntry) {
