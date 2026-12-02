@@ -38,7 +38,7 @@
 .ctl .numbox .unit { font: 11px/1 var(--font-mono); color: var(--muted); padding-left: 2px; }
 .ctl .numbox .unit:empty { display: none; }
 
-/* corner text (red): bottom right of the view; in the multi-view layouts bottom right of the right-most view */
+/* corner text (red): bottom right of every view */
 .note { position: absolute; z-index: 3; bottom: calc(var(--qB) + 10px); right: calc(var(--qR) + 14px); max-width: min(44%, 420px);
   padding: 5px 10px; border-radius: 6px; background: rgba(8, 12, 18, 0.6); color: #ff4d4d; font: 600 13px/1.3 var(--font-body);
   text-shadow: 0 1px 2px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
@@ -2607,27 +2607,22 @@ function layoutViews() {
   requestRender();
 }
 new ResizeObserver(() => { if (views.layout !== 'off') layoutViews(); }).observe($('quad'));
-/* Corner text from the Slices & crosshair panel, in red. One view on screen: its bottom right corner. Several views:
-   the bottom right corner of the right-most (bottom) view. Remembered in this browser. */
+/* Corner text from the Slices & crosshair panel, in red, in the bottom right corner of every view on screen.
+   Remembered in this browser. */
 var noteText = '';     // var: placeNote() can run from layoutViews() before this line
 try { noteText = localStorage.getItem('dcm-webgpu-note') || ''; } catch (e) { /* storage off */ }
 function placeNote() {
-  const n = $('note');
-  const t = noteText || '';
-  n.textContent = t;
-  n.hidden = !t.trim();
-  if (n.hidden) return;
-  let host = $('app');
-  if (views.layout !== 'off') {
-    let best = null, br = null;
-    for (const c of views.cells) {
-      if (c.offsetParent === null) continue;
-      const r = c.getBoundingClientRect();
-      if (!best || r.right > br.right + 4 || (Math.abs(r.right - br.right) <= 4 && r.bottom > br.bottom)) { best = c; br = r; }
-    }
-    if (best) host = best;
-  }
-  if (n.parentElement !== host) host.append(n);
+  const t = (noteText || '').trim() ? noteText : '';
+  const multi = views.layout !== 'off';
+  const main = $('note');                       // one view on screen (3D only)
+  main.textContent = t;
+  main.hidden = !t || multi;
+  views.cells.forEach((c) => {                  // several views: every view gets its own copy
+    let n = c._note;
+    if (!n) { n = c._note = el('div', 'note'); c.append(n); }
+    n.textContent = t;
+    n.hidden = !t || !multi;
+  });
 }
 $('noteIn').value = noteText;
 $('noteIn').addEventListener('input', () => {
