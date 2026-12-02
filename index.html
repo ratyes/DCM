@@ -24,6 +24,34 @@
 #tip { position: fixed; z-index: 9; pointer-events: none; display: flex; align-items: center; gap: 8px; white-space: nowrap; padding: 6px 9px;
   background: #0a0e13; border: 1px solid #2c3746; border-radius: 6px; color: var(--fg); font: 500 12px/1 var(--font-body); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45); }
 #tip[hidden] { display: none; }
+
+/* settings rows: name on top, slider with an editable value field at the bottom right */
+.ctl.ctlx { grid-template-columns: 1fr auto; gap: 6px 10px; }
+.ctl.ctlx label { grid-column: 1 / -1; }
+.ctl.ctlx > output { display: none; }
+.ctl.ctlx > input[type=range] { grid-column: 1; margin: 0; }
+.ctl .numbox { grid-column: 2; display: inline-flex; align-items: center; height: 24px; box-sizing: border-box; padding: 0 7px 0 0;
+  background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 6px; cursor: text; transition: border-color .12s, box-shadow .12s; }
+.ctl .numbox:hover { border-color: rgba(255, 255, 255, 0.2); }
+.ctl .numbox:focus-within { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(126, 168, 255, 0.22); }
+.ctl .numbox input.num { all: unset; box-sizing: border-box; width: 6ch; padding: 0 2px 0 7px; text-align: right; font: 500 11.5px/22px var(--font-mono); color: #dfe7f2; }
+.ctl .numbox .unit { font: 11px/1 var(--font-mono); color: var(--muted); padding-left: 2px; }
+.ctl .numbox .unit:empty { display: none; }
+
+/* corner text (red): bottom right of the view; in the multi-view layouts bottom right of the right-most view */
+.note { position: absolute; z-index: 3; bottom: calc(var(--qB) + 10px); right: calc(var(--qR) + 14px); max-width: min(44%, 420px);
+  padding: 5px 10px; border-radius: 6px; background: rgba(8, 12, 18, 0.6); color: #ff4d4d; font: 600 13px/1.3 var(--font-body);
+  text-shadow: 0 1px 2px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+.qcell > .note { top: auto; bottom: 6px; right: 8px; max-width: calc(100% - 120px); font-size: 12px; padding: 4px 8px; }
+.tfield { margin: 14px 0 4px; display: grid; gap: 6px; }
+.tfield label { font-size: 12px; font-weight: 500; color: var(--fg); }
+.tfield input { all: unset; box-sizing: border-box; width: 100%; height: 28px; padding: 0 9px; border-radius: 6px; cursor: text;
+  background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 255, 255, 0.08); color: #eef2f7; font: 500 12.5px/26px var(--font-body); transition: border-color .12s, box-shadow .12s; }
+.tfield input::placeholder { color: #6f7d90; }
+.tfield input:hover { border-color: rgba(255, 255, 255, 0.2); }
+.tfield input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(126, 168, 255, 0.22); }
+.psub { margin: 18px -14px 12px; padding: 12px 14px 0; border-top: 1px solid var(--line); font: 600 11px/1 var(--font-display); letter-spacing: 0.1em; text-transform: uppercase; color: #c3cedd; display: flex; align-items: center; gap: 8px; }
+.psub::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #7bd88f; box-shadow: 0 0 10px #7bd88f; }
 </style></head><body>
 <title>Demo WebGPU</title>
 <style>
@@ -354,6 +382,7 @@ input[type=range]:hover::-webkit-slider-thumb { transform: scale(1.18); }
 <div id="app">
   <canvas id="gpu" aria-label="Volume rendering viewport"></canvas>
   <div id="quad"></div>
+  <div id="note" class="note" hidden></div>
   <canvas id="gizmo" width="192" height="192" aria-hidden="true"></canvas>
 
   <header id="bar" role="toolbar" aria-label="Tools">
@@ -378,15 +407,14 @@ input[type=range]:hover::-webkit-slider-thumb { transform: scale(1.18); }
     </div>
     <span class="sep"></span>
     <div class="grp">
-      <button class="tb" type="button" data-tip="Slice display: window / level and layer colours" data-key="W" aria-label="Slice display panel" data-panel="wlP" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
       <button class="tb" type="button" data-tip="Crosshair and slices in 3D" aria-label="Crosshair and slices in 3D" aria-haspopup="menu" id="tbCross" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></svg></button>
       <button class="tb" type="button" data-tip="Reset 3D view" data-key="R" aria-label="Reset 3D view" id="tbReset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v4.5h4.5"/></svg></button>
       <button class="tb" type="button" data-tip="Presentation mode" data-key="H" aria-label="Presentation mode" id="tbPresent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     </div>
     <span class="sep"></span>
     <div class="grp" role="group" aria-label="Panels">
+      <button class="tb" type="button" data-tip="Slices &amp; crosshair: window / level, layer colours, corner text, crosshair" data-key="W" aria-label="Slices and crosshair panel" data-panel="wlP" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
       <button class="tb" type="button" data-tip="Teeth panel" aria-label="Teeth panel" data-panel="toothP" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-1.2-1.4-3.6-1.9-5.2-.5C5 7 5.4 9.4 6 11.2c.7 2 .6 5.3 1.4 7.8.4 1.2 1.7 1.2 2.2 0 .6-1.6.8-3 2.4-3s1.8 1.4 2.4 3c.5 1.2 1.8 1.2 2.2 0 .8-2.500.7-5.800 1.400-7.800.6-1.800 1-4.200-.8-5.700C15.600 4.100 13.200 4.600 12 6z"/></svg></button>
-      <button class="tb" type="button" data-tip="Crosshair position panel" aria-label="Crosshair position panel" data-panel="crossP" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18"/><path d="M9.500 5.500L12 3l2.500 2.500M9.500 18.500L12 21l2.500-2.500M5.500 9.500L3 12l2.500 2.500M18.500 9.500L21 12l-2.500 2.500"/></svg></button>
       <button class="tb" type="button" data-tip="Histogram &amp; tissue layers" data-key="T" aria-label="Histogram and tissue layers" data-panel="histo" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-8M10 20V6M15 20v-6M20 20V4"/></svg></button>
       <button class="tb" type="button" data-tip="Volume details panel" data-key="I" aria-label="Volume details panel" data-panel="info" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></button>
       <button class="tb" type="button" data-tip="Advanced tuning panel" data-key="G" aria-label="Advanced tuning panel" data-panel="tune" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16M12 4v16M19 4v16"/><circle cx="5" cy="9" r="2" fill="var(--panel-solid)"/><circle cx="12" cy="15" r="2" fill="var(--panel-solid)"/><circle cx="19" cy="8" r="2" fill="var(--panel-solid)"/></svg></button>
@@ -426,7 +454,7 @@ input[type=range]:hover::-webkit-slider-thumb { transform: scale(1.18); }
       <dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Previous / next slice</dd>
       <dt><kbd>C</kbd></dt><dd>Crosshair on / off</dd>
       <dt><kbd>Middle drag</kbd></dt><dd>In a slice view: up / down brightness, left / right width</dd>
-      <dt><kbd>W</kbd></dt><dd>Slice display panel (window / level, layer colours)</dd>
+      <dt><kbd>W</kbd></dt><dd>Slices &amp; crosshair panel (window / level, layer colours, corner text, crosshair)</dd>
       <dt><kbd>P</kbd></dt><dd>Slices in the 3D view on / off</dd>
       <dt><kbd>R</kbd></dt><dd>Reset 3D view</dd>
       <dt><kbd>H</kbd></dt><dd>Presentation mode</dd>
@@ -459,27 +487,16 @@ input[type=range]:hover::-webkit-slider-thumb { transform: scale(1.18); }
   </section>
 
   <div id="rightcol">
-    <aside id="wlP" class="panel" hidden>
-      <h2>Slice display</h2>
+    <aside id="wlP" class="panel">
+      <h2>Slices &amp; crosshair</h2>
       <div class="ctl"><label for="wlSlider">Level (brightness)</label><output id="wlOut"></output><input id="wlSlider" type="range" min="0" max="1" step="1" value="0"></div>
       <div class="ctl"><label for="wwSlider">Width (contrast)</label><output id="wwOut"></output><input id="wwSlider" type="range" min="1" max="2" step="1" value="1"></div>
       <div class="btnrow"><button id="wlReset" class="btn" type="button">Reset</button></div>
+      <div class="tfield"><label for="noteIn">Text in the view corner</label><input id="noteIn" type="text" maxlength="80" placeholder="e.g. patient, case or date" autocomplete="off"></div>
       <label class="chk" style="margin-top:12px"><input id="slColors" type="checkbox" checked> Layer colours in the slices</label>
       <div class="ctl" id="slStrengthRow"><label for="slStrength">Colour strength</label><output id="slStrengthO"></output><input id="slStrength" type="range" min="5" max="100" step="5" value="45"></div>
       <p class="hint">For the axial, coronal and sagittal slices, not the 3D view. In a slice view, drag with the middle mouse button: up / down for brightness, left / right for width (contrast).</p>
-    </aside>
-    <aside id="toothP" class="panel">
-      <h2>Teeth</h2>
-      <p class="hint" style="margin-top:0">Found automatically: the densest tooth-shaped structures are located, grown into dentin and root, separated from the jaw and coloured. No clicking needed.</p>
-      <div class="btnrow" style="margin:0 0 10px"><button id="detectTeeth" class="btn primary" type="button">Detect teeth</button><button id="clearTeeth" class="btn" type="button">Clear</button></div>
-      <label class="chk"><input id="tAuto" type="checkbox" checked> Detect when a scan loads</label>
-      <div class="ctl"><label for="tSens">Sensitivity <span class="muted">(more tooth ↔ less bone)</span></label><output id="tSensO"></output><input id="tSens" type="range" min="0" max="100" step="5" value="50"></div>
-      <div class="ctl"><label for="tSep">Separation from bone</label><output id="tSepO"></output><input id="tSep" type="range" min="0" max="2.5" step="0.1" value="1"></div>
-      <div class="ctl"><label for="tReach">Max root length</label><output id="tReachO"></output><input id="tReach" type="range" min="8" max="30" step="1" value="18"></div>
-      <div id="tStatus" class="mono muted" style="white-space:pre-wrap">No teeth detected yet</div>
-    </aside>
-    <aside id="crossP" class="panel">
-      <h2>Crosshair</h2>
+      <h3 class="psub">Crosshair</h3>
       <label class="chk"><input id="crossOn" type="checkbox" checked> Show crosshair <kbd>C</kbd></label>
       <label class="chk"><input id="planesOn" type="checkbox"> Show slices in 3D <kbd>P</kbd></label>
       <div id="planesBody" class="planes" hidden>
@@ -492,6 +509,16 @@ input[type=range]:hover::-webkit-slider-thumb { transform: scale(1.18); }
       </div>
       <div id="crossBody"></div>
       <div class="btnrow"><button id="crossCenter" class="btn" type="button">Centre</button></div>
+    </aside>
+    <aside id="toothP" class="panel">
+      <h2>Teeth</h2>
+      <p class="hint" style="margin-top:0">Found automatically: the densest tooth-shaped structures are located, grown into dentin and root, separated from the jaw and coloured. No clicking needed.</p>
+      <div class="btnrow" style="margin:0 0 10px"><button id="detectTeeth" class="btn primary" type="button">Detect teeth</button><button id="clearTeeth" class="btn" type="button">Clear</button></div>
+      <label class="chk"><input id="tAuto" type="checkbox" checked> Detect when a scan loads</label>
+      <div class="ctl"><label for="tSens">Sensitivity <span class="muted">(more tooth ↔ less bone)</span></label><output id="tSensO"></output><input id="tSens" type="range" min="0" max="100" step="5" value="50"></div>
+      <div class="ctl"><label for="tSep">Separation from bone</label><output id="tSepO"></output><input id="tSep" type="range" min="0" max="2.5" step="0.1" value="1"></div>
+      <div class="ctl"><label for="tReach">Max root length</label><output id="tReachO"></output><input id="tReach" type="range" min="8" max="30" step="1" value="18"></div>
+      <div id="tStatus" class="mono muted" style="white-space:pre-wrap">No teeth detected yet</div>
     </aside>
     <aside id="tune" class="panel" hidden>
       <h2>Tuning</h2>
@@ -2576,9 +2603,40 @@ function layoutViews() {
     }
   }
   updateSlice();
+  placeNote();
   requestRender();
 }
 new ResizeObserver(() => { if (views.layout !== 'off') layoutViews(); }).observe($('quad'));
+/* Corner text from the Slices & crosshair panel, in red. One view on screen: its bottom right corner. Several views:
+   the bottom right corner of the right-most (bottom) view. Remembered in this browser. */
+var noteText = '';     // var: placeNote() can run from layoutViews() before this line
+try { noteText = localStorage.getItem('dcm-webgpu-note') || ''; } catch (e) { /* storage off */ }
+function placeNote() {
+  const n = $('note');
+  const t = noteText || '';
+  n.textContent = t;
+  n.hidden = !t.trim();
+  if (n.hidden) return;
+  let host = $('app');
+  if (views.layout !== 'off') {
+    let best = null, br = null;
+    for (const c of views.cells) {
+      if (c.offsetParent === null) continue;
+      const r = c.getBoundingClientRect();
+      if (!best || r.right > br.right + 4 || (Math.abs(r.right - br.right) <= 4 && r.bottom > br.bottom)) { best = c; br = r; }
+    }
+    if (best) host = best;
+  }
+  if (n.parentElement !== host) host.append(n);
+}
+$('noteIn').value = noteText;
+$('noteIn').addEventListener('input', () => {
+  noteText = $('noteIn').value;
+  try { localStorage.setItem('dcm-webgpu-note', noteText); } catch (e) { /* storage off */ }
+  placeNote();
+});
+$('noteIn').addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter' || e.key === 'Escape') e.target.blur(); });
+placeNote();
 
 function resetWindow() {
   const lo = Math.round(vol.lo), hi = Math.round(vol.hi);
@@ -2867,7 +2925,7 @@ function syncBar() {
   $('tbLoad').setAttribute('aria-pressed', String(!$('popLoad').hidden));
   // give the views the room of panels that are switched off
   const noHisto = $('histo').hidden;
-  const noRight = ['wlP', 'toothP', 'crossP', 'tune', 'info'].every((id) => $(id).hidden);
+  const noRight = ['wlP', 'toothP', 'tune', 'info'].every((id) => $(id).hidden);
   const b = document.body;
   const changed = b.classList.contains('nohisto') !== noHisto || b.classList.contains('noright') !== noRight;
   b.classList.toggle('nohisto', noHisto);
@@ -2922,7 +2980,7 @@ window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && POPS.some(
 $('wlReset').addEventListener('click', () => { if (vol) { resetWindow(); updateSlice(); } });
 
 // small screens: start with the side panels closed
-if (window.matchMedia('(max-width: 720px)').matches) { ['toothP', 'crossP', 'histo'].forEach((id) => { $(id).hidden = true; }); }
+if (window.matchMedia('(max-width: 720px)').matches) { ['toothP', 'wlP', 'histo'].forEach((id) => { $(id).hidden = true; }); }
 syncBar();
 
 function el(tag, cls, props) {
@@ -3532,6 +3590,73 @@ window.addEventListener('drop', async (e) => {
 
 /* ------------------------------------------------------------------ boot */
 new ResizeObserver(() => { drawHist(); updateSlice(); requestRender(); }).observe($('app'));
+/* ------------------------------------------------------------------ editable value fields for every slider */
+/* Each settings row gets a small number field at the bottom right, next to its slider. It shows the same value
+   (and unit) as the slider and you can type a value: Enter or leaving the field applies it, Esc cancels, ↑ / ↓ step
+   (Shift for ×10). The field follows the slider, whatever moves it (dragging, middle mouse, reset, code). */
+function enhanceCtl(c) {
+  if (c._num) return;
+  const out = c.querySelector(':scope > output'), rng = c.querySelector(':scope > input[type=range]');
+  if (!out || !rng) return;
+  c._num = true;
+  c.classList.add('ctlx');
+  const lab = c.querySelector('label');
+  const box = el('span', 'numbox');
+  const f = el('input', 'num', { type: 'text', inputMode: 'decimal', spellcheck: false, autocomplete: 'off' });
+  f.setAttribute('aria-label', (lab ? lab.textContent.trim() : 'Value') + ', type a value');
+  const u = el('span', 'unit');
+  box.append(f, u);
+  box.addEventListener('mousedown', (e) => { if (e.target !== f) { e.preventDefault(); f.focus(); } });
+  rng.after(box);
+  let scale = 1;
+  const sync = (force) => {
+    const t = out.textContent.trim().replace('−', '-');
+    const m = /^([-+]?\d+(?:[.,]\d+)?)\s*(.*)$/.exec(t);
+    if (!m) { u.textContent = ''; if (force === true || document.activeElement !== f) f.value = t; return; }
+    const shown = parseFloat(m[1].replace(',', '.')), rv = parseFloat(rng.value);
+    if (rv && shown) {                       // displayed value = slider value × scale (e.g. 0.45 → 45 %)
+      const raw = shown / rv, p10 = Math.pow(10, Math.round(Math.log10(Math.abs(raw))));
+      scale = Math.abs(raw / p10 - 1) < 0.06 ? p10 : raw;
+    }
+    u.textContent = m[2];
+    if (force === true || document.activeElement !== f) f.value = m[1];
+  };
+  new MutationObserver(sync).observe(out, { childList: true, characterData: true, subtree: true });
+  sync();
+  const setRange = (r) => {
+    rng.value = String(clamp(r, parseFloat(rng.min), parseFloat(rng.max)));
+    rng.dispatchEvent(new Event('input', { bubbles: true }));
+    rng.dispatchEvent(new Event('change', { bubbles: true }));
+  };
+  const commit = () => {
+    const v = parseFloat(f.value.replace(',', '.').replace('−', '-'));
+    if (Number.isFinite(v)) setRange(v / (scale || 1));
+    sync(true);
+  };
+  f.addEventListener('change', commit);
+  f.addEventListener('blur', () => sync(true));
+  f.addEventListener('focus', () => f.select());
+  f.addEventListener('keydown', (e) => {
+    e.stopPropagation();                     // typing here never triggers viewer shortcuts
+    if (e.key === 'Enter') { commit(); f.select(); }
+    else if (e.key === 'Escape') { sync(true); f.blur(); }
+    else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      const st = parseFloat(rng.step) || 1;
+      setRange(parseFloat(rng.value) + (e.key === 'ArrowUp' ? st : -st) * (e.shiftKey ? 10 : 1));
+      sync(true); f.select();
+    }
+  });
+}
+document.querySelectorAll('.ctl').forEach(enhanceCtl);
+new MutationObserver((ms) => {
+  for (const m of ms) for (const n of m.addedNodes) {
+    if (n.nodeType !== 1) continue;
+    if (n.matches('.ctl')) enhanceCtl(n);
+    n.querySelectorAll && n.querySelectorAll('.ctl').forEach(enhanceCtl);
+  }
+}).observe(document.body, { childList: true, subtree: true });
+
 (async () => {
   showOverlay('Starting WebGPU…');
   try {
@@ -3543,6 +3668,7 @@ new ResizeObserver(() => { drawHist(); updateSlice(); requestRender(); }).observ
   }
 })();
 })();
+
 </script>
 
 </body></html>
